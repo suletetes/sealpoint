@@ -1,0 +1,163 @@
+# Sealpoint v2.2 — CORRECTED scaffold, verified 27 Nov 2026
+# Replaces manifest.yml. Every change is backed by primary-source findings in AUDIT-2026-11-27.md.
+# Replace the app id before `forge create`/deploy.
+
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-YOUR-UUID
+  name: Sealpoint
+  runtime:
+    name: nodejs24.x          # nodejs20.x EOL 30 Apr 2026; Node 22/24 supported; CLI <=13.2 unsupported from 3 Feb 2027
+  rovo:                        # required NOW for rovo:skill/rovo:mcp; deploy-blocking from 5 Jan 2027
+    tag: sealpt                # <= 8 chars. 'sealpoint' is 9 chars and would fail enforcement.
+    description: Sealpoint decision integrity checks   # <= 100 chars
+    keywords: [sealpoint, decisions, graph]            # string[]; combined <= 50 chars
+  compatibility:               # only needed if you call native Jira REST; install Confluence first
+    confluence:
+      required: true
+    jira:
+      required: false
+
+permissions:
+  scopes:
+    # Confluence (REST + page writes)
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    # Forge KVS (@forge/kvs requires this scope; secrets stored with setSecret/getSecret)
+    - storage:app
+    # Jira REST (only if installed on Jira as optional app)
+    - read:jira-work
+    # Teamwork Graph — object-level scopes. Missing scopes return SUCCESSFUL + EMPTY, not an error.
+    - read:graph:page:confluence
+    - read:graph:space:confluence
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:goal:atlassian
+    - read:graph:goal-update:atlassian
+    - read:graph:pull-request:external
+    # Do NOT add Bitbucket scopes (workspace scopes cannot coexist with site scopes).
+    # Do NOT use deprecated read:graph:jira / read:graph:confluence.
+
+modules:
+  confluence:contentBylineItem:
+    - key: sealpoint-byline
+      resource: main
+      render: native                     # UI Kit; valid for this module
+      resolver:
+        function: sealpoint-resolver     # modern syntax; NOT a bare `function:` key
+      title: Sealpoint
+      tooltip: Verify that a decision still holds
+      description: Check whether the evidence behind a decision has changed
+      viewportContainer: modal           # 'popup' | 'modal'
+
+  function:
+    - key: sealpoint-resolver
+      handler: src/resolver.main
+    - key: load-sample
+      handler: src/sample.loadSample
+    - key: collect-evidence
+      handler: src/evidence.collectFromGraph
+    - key: seal-decision
+      handler: src/decision.sealDecision
+    - key: check-decision
+      handler: src/decision.checkDecision
+    - key: reconfirm-decision
+      handler: src/decision.reconfirmDecision
+    - key: simulate-change
+      handler: src/demo.simulateChange
+    - key: get-decision-fn
+      handler: src/actions.getDecision
+    - key: list-unsupported-fn
+      handler: src/actions.listUnsupportedDecisions
+    - key: verify-decision-fn
+      handler: src/actions.verifyDecision
+
+  # --- Agents bonus (demonstrated; NOT the bonus selected in the Devpost form) ---
+  rovo:agent:
+    - key: sealpoint-agent
+      name: Decision Integrity Checker   # mandatory, <= 30 chars
+      description: Reports which recorded decisions are no longer supported by their evidence
+      prompt: |
+        You are the Sealpoint decision-integrity checker. You are a concise,
+        evidence-only reporting tool. Use only facts returned by your actions.
+        Never invent decision names, issue keys, goals, counts or dates.
+
+        Output contract:
+        - Start with one line: "N decision(s) unsupported." or "No unsupported decisions found."
+        - Then one block per unsupported decision containing exactly three
+          labelled lines: "Decision:", "Evidence:", "Reason:".
+        - For each changed evidence object write: "<label> — sealed <X>, found <Y> (<ARI>)".
+        - Report changed, unchanged and unknown separately. Never describe an
+          unknown object as safe. If a check could not run, say so plainly.
+        - If nothing is unsupported, stop after the first line.
+      conversationStarters:
+        - Which of my decisions are no longer supported?
+        - Show me the evidence for this decision
+      actions:
+        - get-decision
+        - list-unsupported-decisions
+        - verify-decision
+      skills:
+        - decision-guardian
+
+  action:
+    - key: get-decision
+      name: Get decision
+      function: get-decision-fn
+      actionVerb: GET
+      description: Return a recorded decision, its sealed evidence fingerprints, and its supersession chain. Use when asked what a decision was based on.
+      inputs:
+        pageId:
+          title: Confluence page id
+          type: string
+          required: false
+          description: Prefer the deterministic page id from context over a typed input.
+
+    - key: list-unsupported-decisions
+      name: List unsupported decisions
+      function: list-unsupported-fn
+      actionVerb: GET
+      description: Check all sealed decisions visible to the current user and list those whose evidence no longer supports them, with one reason per changed object. Use when asked which decisions are no longer valid.
+      inputs:
+        projectKey:
+          title: Optional project key filter
+          type: string
+          required: false
+          description: Restrict the check to one project. Leave empty to check all visible decisions.
+
+    - key: verify-decision
+      name: Verify decision
+      function: verify-decision-fn
+      actionVerb: GET
+      description: Re-check one decision against its sealed evidence using the same user-scoped queries, and report changed, unchanged and unknown objects. Use when asked whether a specific decision still holds.
+      inputs:
+        pageId:
+          title: Confluence page id
+          type: string
+          required: false
+          description: Prefer the deterministic page id from context over a typed input.
+
+  rovo:skill:
+    - key: decision-guardian
+      source:
+        dir: skills/decision-guardian    # SKILL.md must exist here; name <= 55 chars
+      dependencies:
+        tools:
+          - get-decision
+          - list-unsupported-decisions
+          - verify-decision              # FIX: was missing; procedure calls it
+
+  # --- MCP bonus (demonstrated inside Rovo Studio; external exposure is optional) ---
+  rovo:mcp:
+    - key: sealpoint-mcp
+      name: Sealpoint MCP                # <= 30 chars; at most one per app; <= 50 tools
+      tools:
+        - get-decision
+        - list-unsupported-decisions
+        - verify-decision
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx   # UI Kit source (render: native). 'static/...' is the Custom UI convention.

@@ -1,0 +1,133 @@
+# Sealpoint v2 — ORIGINAL SCAFFOLD, SUPERSEDED 27 Nov 2026. DO NOT DEPLOY.
+# Use manifest.corrected.yml instead. This file lacks app.rovo, storage:app,
+# several graph scopes, has a 9-char tag, and uses the wrong resources path.
+# No identifier or scenario from any other entrant's project is used here.
+
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-YOUR-UUID
+  name: Sealpoint
+
+permissions:
+  scopes:
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - read:jira-work
+    # Teamwork Graph: load-bearing evidence assembly (org admin grants at install)
+    - read:graph:page:confluence
+    - read:graph:issue:jira
+    - read:graph:goal:atlassian
+    - read:graph:team:atlassian
+
+modules:
+  confluence:contentBylineItem:
+    - key: sealpoint-byline
+      resource: main
+      render: native
+      title: Sealpoint
+      tooltip: Verify that a decision still holds
+      description: Check whether the evidence behind a decision has changed
+      viewportContainer: modal
+      resolver:
+        function: sealpoint-resolver
+
+  function:
+    - key: sealpoint-resolver
+      handler: src/resolver.main
+    - key: load-sample
+      handler: src/sample.loadSample
+    - key: collect-evidence
+      handler: src/evidence.collectFromGraph
+    - key: seal-decision
+      handler: src/decision.sealDecision
+    - key: check-decision
+      handler: src/decision.checkDecision
+    - key: reconfirm-decision
+      handler: src/decision.reconfirmDecision
+    - key: simulate-change
+      handler: src/demo.simulateChange
+    - key: get-decision-fn
+      handler: src/actions.getDecision
+    - key: list-unsupported-fn
+      handler: src/actions.listUnsupportedDecisions
+    - key: verify-decision-fn
+      handler: src/actions.verifyDecision
+
+  # --- Best Agents bonus ---
+  rovo:agent:
+    - key: sealpoint-agent
+      name: Decision Integrity Checker
+      description: Reports which recorded decisions are no longer supported by their evidence
+      prompt: |
+        You are the Sealpoint decision-integrity checker. Report only facts
+        returned by your actions. Never invent decision names, issue keys,
+        goals, counts, or dates. When no decision is unsupported, say so plainly.
+        When a decision is unsupported, name the decision and each evidence
+        object that changed, with the reason returned by the tool.
+      conversationStarters:
+        - Which of my decisions are no longer supported?
+        - Show me the evidence for this decision
+      actions:
+        - get-decision
+        - list-unsupported-decisions
+      skills:
+        - decision-guardian
+
+  action:
+    - key: get-decision
+      name: Get decision
+      function: get-decision-fn
+      actionVerb: GET
+      description: Return a recorded decision, its sealed evidence objects, their sealed states, and its supersession chain. Use when the user asks what a decision was based on.
+      inputs:
+        pageId:
+          title: Confluence page id
+          type: string
+          required: false
+          description: Prefer the deterministic value in context over a typed input.
+
+    - key: list-unsupported-decisions
+      name: List unsupported decisions
+      function: list-unsupported-fn
+      actionVerb: GET
+      description: Check every sealed decision in the workspace and list those whose evidence no longer supports them, with one reason per changed evidence object. Use when the user asks which decisions are no longer valid.
+      inputs:
+        projectKey:
+          title: Optional project key filter
+          type: string
+          required: false
+          description: Restrict the check to one project. Leave empty to check all decisions the user can see.
+
+    - key: verify-decision
+      name: Verify decision
+      function: verify-decision-fn
+      actionVerb: GET
+      description: Re-check one decision against its sealed evidence and report changed, unchanged, and unknown objects. Use when the user asks whether a specific decision still holds.
+      inputs:
+        pageId:
+          title: Confluence page id
+          type: string
+          required: false
+          description: Prefer the deterministic value in context over a typed input.
+
+  rovo:skill:
+    - key: decision-guardian
+      source:
+        dir: skills/decision-guardian
+      dependencies:
+        tools:
+          - get-decision
+          - list-unsupported-decisions
+
+  # --- Best app with Atlassian MCP bonus (at most one per app, max 50 tools) ---
+  rovo:mcp:
+    - key: sealpoint-mcp
+      name: Sealpoint MCP
+      tools:
+        - get-decision
+        - list-unsupported-decisions
+        - verify-decision
+
+resources:
+  - key: main
+    path: static/sealpoint/build
