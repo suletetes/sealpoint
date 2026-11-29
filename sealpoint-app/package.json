@@ -1,0 +1,43 @@
+{
+  "name": "sealpoint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Decision integrity on Atlassian Forge, built on Teamwork Graph evidence",
+  "scripts": {
+    "test": "jest --coverage --runInBand",
+    "test:pure": "jest --coverage --runInBand --testPathPattern=pure",
+    "test:resolver": "jest --coverage --runInBand --testPathPattern=resolver",
+    "test:failure": "jest --coverage --runInBand --testPathPattern=failure",
+    "test:all": "jest --runInBand"
+  },
+  "dependencies": {
+    "@forge/api": "latest",
+    "@forge/bridge": "latest",
+    "@forge/kvs": "latest",
+    "@forge/react": "latest"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-react": "^7.26.0",
+    "babel-jest": "^29.7.0",
+    "jest": "^29.7.0",
+    "jest-when": "^3.6.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": ["<rootDir>/tests/setup.js"],
+    "moduleNameMapper": {
+      "^@forge/api$": "<rootDir>/__mocks__/@forge/api.js",
+      "^@forge/kvs$": "<rootDir>/__mocks__/@forge/kvs.js",
+      "^@forge/bridge$": "<rootDir>/__mocks__/@forge/bridge.js"
+    },
+    "collectCoverageFrom": ["src/**/*.js", "!src/frontend/**"]
+  },
+  "babel": {
+    "presets": [
+      ["@babel/preset-env", { "targets": { "node": "current" } }],
+      "@babel/preset-react"
+    ]
+  }
+}
