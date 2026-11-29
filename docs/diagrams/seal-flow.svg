@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="560" fill="#ffffff"/>
+  <text x="620" y="42" text-anchor="middle" font-size="25" font-weight="bold" fill="#0f172a">How evidence is assembled and sealed</text>
+  <text x="620" y="70" text-anchor="middle" font-size="14" fill="#475569">Every hop starts from an ARI. Curated queries run as the current user.</text>
+
+  <g>
+    <rect x="30" y="120" width="230" height="100" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+    <text x="145" y="158" text-anchor="middle" font-size="17" font-weight="bold" fill="#4C1D95">Decision page</text>
+    <text x="145" y="186" text-anchor="middle" font-size="13" fill="#4C1D95">Page ARI and space</text>
+  </g>
+  <g>
+    <rect x="320" y="120" width="230" height="100" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+    <text x="435" y="158" text-anchor="middle" font-size="17" font-weight="bold" fill="#075985">Owners and pages</text>
+    <text x="435" y="186" text-anchor="middle" font-size="13" fill="#075985">Two page-rooted queries</text>
+  </g>
+  <g>
+    <rect x="610" y="120" width="230" height="100" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+    <text x="725" y="158" text-anchor="middle" font-size="17" font-weight="bold" fill="#075985">Assigned work items</text>
+    <text x="725" y="186" text-anchor="middle" font-size="13" fill="#075985">From each user ARI</text>
+  </g>
+  <g>
+    <rect x="900" y="120" width="290" height="100" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+    <text x="1045" y="158" text-anchor="middle" font-size="17" font-weight="bold" fill="#075985">Goals and pull requests</text>
+    <text x="1045" y="186" text-anchor="middle" font-size="13" fill="#075985">From each work item ARI</text>
+  </g>
+
+  <path d="M 260 170 L 316 170" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 550 170 L 606 170" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 840 170 L 896 170" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="310" y="300" width="280" height="110" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+    <text x="450" y="338" text-anchor="middle" font-size="17" font-weight="bold" fill="#1E40AF">Evidence objects</text>
+    <text x="450" y="366" text-anchor="middle" font-size="13" fill="#1E40AF">ARI, label, type, source URL</text>
+    <text x="450" y="390" text-anchor="middle" font-size="13" fill="#1E40AF">and sealed state fields</text>
+  </g>
+  <g>
+    <rect x="680" y="300" width="280" height="110" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+    <text x="820" y="338" text-anchor="middle" font-size="17" font-weight="bold" fill="#92400E">Seal in Forge KVS</text>
+    <text x="820" y="366" text-anchor="middle" font-size="13" fill="#92400E">Keyed HMAC, timestamp</text>
+    <text x="820" y="390" text-anchor="middle" font-size="13" fill="#92400E">and per-user index</text>
+  </g>
+  <path d="M 1045 224 L 1045 266 L 820 266 L 820 296" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 145 224 L 145 355 L 306 355" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 590 355 L 676 355" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="180" y="462" width="880" height="56" rx="8" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="620" y="486" text-anchor="middle" font-size="14" fill="#334155">Limits and refusal: 25 rows per query, 25 objects per decision.</text>
+  <text x="620" y="507" text-anchor="middle" font-size="14" fill="#334155">Empty evidence or a missing scope creates no seal, with the reason shown.</text>
+</svg>

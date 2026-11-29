@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 540" width="1240" height="540" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="540" fill="#ffffff"/>
+  <text x="620" y="42" text-anchor="middle" font-size="25" font-weight="bold" fill="#0f172a">Checking a sealed decision</text>
+  <text x="620" y="70" text-anchor="middle" font-size="14" fill="#475569">The same user re-issues the identical queries. A failed read is never a safe result.</text>
+
+  <g>
+    <rect x="40" y="130" width="220" height="100" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+    <text x="150" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#92400E">Sealed snapshot</text>
+    <text x="150" y="196" text-anchor="middle" font-size="13" fill="#92400E">ARI and state per object</text>
+  </g>
+  <g>
+    <rect x="330" y="130" width="240" height="100" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+    <text x="450" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#075985">Re-issue graph query</text>
+    <text x="450" y="196" text-anchor="middle" font-size="13" fill="#075985">Same user, same arguments</text>
+  </g>
+  <g>
+    <rect x="640" y="130" width="240" height="100" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+    <text x="760" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#075985">Read fingerprints</text>
+    <text x="760" y="196" text-anchor="middle" font-size="13" fill="#075985">Confluence v2 and Jira v3</text>
+  </g>
+  <g>
+    <rect x="950" y="130" width="230" height="100" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+    <text x="1065" y="168" text-anchor="middle" font-size="17" font-weight="bold" fill="#1E40AF">Compare state</text>
+    <text x="1065" y="196" text-anchor="middle" font-size="13" fill="#1E40AF">Tri-state diff</text>
+  </g>
+
+  <path d="M 260 180 L 326 180" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 570 180 L 636 180" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 880 180 L 946 180" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="160" y="340" width="260" height="96" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+    <text x="290" y="378" text-anchor="middle" font-size="17" font-weight="bold" fill="#991B1B">Changed</text>
+    <text x="290" y="406" text-anchor="middle" font-size="13" fill="#991B1B">Name object, sealed and found</text>
+  </g>
+  <g>
+    <rect x="490" y="340" width="260" height="96" rx="10" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+    <text x="620" y="378" text-anchor="middle" font-size="17" font-weight="bold" fill="#065F46">Unchanged</text>
+    <text x="620" y="406" text-anchor="middle" font-size="13" fill="#065F46">Only after a provably ok read</text>
+  </g>
+  <g>
+    <rect x="820" y="340" width="260" height="96" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+    <text x="950" y="378" text-anchor="middle" font-size="17" font-weight="bold" fill="#92400E">Unknown</text>
+    <text x="950" y="406" text-anchor="middle" font-size="13" fill="#92400E">Error, rate limit or missing scope</text>
+  </g>
+
+  <path d="M 1065 234 L 1065 300 L 290 300 L 290 336" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1065 300 L 620 300 L 620 336" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1065 300 L 950 300 L 950 336" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="160" y="470" width="920" height="46" rx="8" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="620" y="499" text-anchor="middle" font-size="14" fill="#334155">Unknown is excluded from the changed count and is never treated as safe.</text>
+</svg>
