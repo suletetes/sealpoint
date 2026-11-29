@@ -1,0 +1,275 @@
+import api from '@forge/api';
+import { QUERIES, collectConnection, runGraphQuery } from './lib/twg';
+import { pageAri, userAri } from './lib/ari';
+import { getConfluencePage, getJiraIssue } from './lib/rest';
+import { requireActor } from './lib/identity';
+
+const MAX_WORK_ITEMS = 5;
+
+function uniqueBy(items, keyFn) {
+  const seen = new Set();
+  return items.filter((item) => {
+    const key = keyFn(item);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function pageEvidence(node, variables) {
+  return {
+    ari: node.id,
+    type: 'confluence-page',
+    label: node.title || node.pageId || 'Confluence page',
+    url: node.webUrl || null,
+    sealedState: {
+      title: node.title || null,
+      status: node.status || null,
+      lastUpdatedAt: node.lastUpdatedAt || null,
+    },
+    check: {
+      queryKey: 'linkedPages',
+      variables,
+      field: 'confluencePageLinkedConfluencePages',
+      id: node.id,
+      rest: { kind: 'confluence', id: node.pageId },
+    },
+  };
+}
+
+function workItemEvidence(node, variables) {
+  return {
+    ari: node.id,
+    type: 'jira-work-item',
+    label: node.key || node.summary || 'Jira work item',
+    url: node.webUrl || null,
+    sealedState: {
+      summary: node.summary || null,
+      status: node.status?.name || null,
+      statusCategory: node.status?.statusCategory?.key || null,
+    },
+    check: {
+      queryKey: 'assignedWork',
+      variables,
+      field: 'atlassianUserAssignedJiraWorkItems',
+      id: node.id,
+      rest: { kind: 'jira', id: node.issueId || node.key },
+    },
+  };
+}
+
+function goalEvidence(node, variables) {
+  return {
+    ari: node.id,
+    type: 'atlassian-goal',
+    label: node.name || node.key || 'Goal',
+    url: node.url || null,
+    sealedState: {
+      name: node.name || null,
+      archived: Boolean(node.archived),
+      state: node.goalType?.state || null,
+      updatedAt: node.updatedAt || null,
+    },
+    check: {
+      queryKey: 'workItemGoals',
+      variables,
+      field: 'jiraWorkItemGoals',
+      id: node.id,
+    },
+  };
+}
+
+function pullRequestEvidence(node, variables) {
+  return {
+    ari: node.id,
+    type: 'external-pull-request',
+    label: node.title || node.displayId || 'Pull request',
+    url: node.url || null,
+    sealedState: {
+      title: node.title || null,
+      status: node.status || null,
+      lastUpdatedAt: node.lastUpdatedAt || null,
+    },
+    check: {
+      queryKey: 'workItemPullRequests',
+      variables,
+      field: 'jiraWorkItemLinkedExternalPullRequests',
+      id: node.id,
+    },
+  };
+}
+
+function ownerEvidence(node, variables) {
+  return {
+    ari: node.id,
+    type: 'atlassian-user',
+    label: node.name || node.accountId || 'Owner',
+    url: null,
+    sealedState: { name: node.name || null, accountId: node.accountId || null },
+    check: {
+      queryKey: 'owners',
+      variables,
+      field: 'confluencePageOwners',
+      id: node.id,
+    },
+  };
+}
+
+/**
+ * Builds the evidence set exclusively from Teamwork Graph curated queries.
+ * No evidence object is accepted from free text. If any required hop fails,
+ * the caller refuses to seal rather than assembling a partial set.
+ */
+export async function collectFromGraph(payload = {}, context = {}) {
+  requireActor(context, payload.context);
+  const pageId = String(payload.pageId || context.extension?.content?.id || '').trim();
+  const cloudId = String(payload.cloudId || context.cloudId || '').trim();
+  if (!/^\d+$/.test(pageId) || !cloudId) {
+    return { ok: false, reason: 'A numeric page id and cloudId are required', evidence: [] };
+  }
+
+  const pageIdentifier = pageAri(pageId, cloudId);
+  const notes = [];
+  const ownersResult = await collectConnection(QUERIES.owners, { id: pageIdentifier }, 'confluencePageOwners');
+  const pagesResult = await collectConnection(QUERIES.linkedPages, { id: pageIdentifier }, 'confluencePageLinkedConfluencePages');
+
+  if (!ownersResult.ok || !pagesResult.ok) {
+    return {
+      ok: false,
+      evidence: [],
+      reason: 'Evidence could not be assembled from Teamwork Graph',
+      notes: [ownersResult.reason, pagesResult.reason].filter(Boolean),
+    };
+  }
+
+  const owners = uniqueBy(ownersResult.edges, (node) => node.id).slice(0, 25);
+  const linkedPages = uniqueBy(pagesResult.edges, (node) => node.id).slice(0, 25);
+  const evidence = [
+    ...owners.map((node) => ownerEvidence(node, { id: pageIdentifier })),
+    ...linkedPages.map((node) => pageEvidence(node, { id: pageIdentifier })),
+  ];
+  const workItems = [];
+
+  for (const owner of owners) {
+    const variables = { userId: userAri(owner.accountId || owner.id) };
+    const result = await collectConnection(QUERIES.assignedWork, variables, 'atlassianUserAssignedJiraWorkItems');
+    if (!result.ok) {
+      notes.push(`Assigned work unavailable for ${owner.name || owner.id}: ${result.reason}`);
+      continue;
+    }
+    for (const node of uniqueBy(result.edges, (item) => item.id)) {
+      if (!workItems.some((item) => item.ari === node.id)) {
+        workItems.push({ node, variables });
+      }
+    }
+  }
+
+  const selected = workItems.slice(0, MAX_WORK_ITEMS);
+  for (const { node, variables } of selected) {
+    evidence.push(workItemEvidence(node, variables));
+    const goals = await collectConnection(QUERIES.workItemGoals, { id: node.id }, 'jiraWorkItemGoals');
+    const prs = await collectConnection(QUERIES.workItemPullRequests, { id: node.id }, 'jiraWorkItemLinkedExternalPullRequests');
+    if (goals.ok) {
+      for (const goal of uniqueBy(goals.edges, (item) => item.id)) {
+        evidence.push(goalEvidence(goal, { id: node.id }));
+      }
+    } else {
+      notes.push(`Goals unavailable for ${node.id}: ${goals.reason}`);
+    }
+    if (prs.ok) {
+      for (const pr of uniqueBy(prs.edges, (item) => item.id)) {
+        evidence.push(pullRequestEvidence(pr, { id: node.id }));
+      }
+    } else {
+      notes.push(`Pull requests unavailable for ${node.id}: ${prs.reason}`);
+    }
+  }
+
+  const deduped = uniqueBy(evidence, (item) => item.ari).slice(0, 25);
+  if (deduped.length === 0) {
+    return {
+      ok: false,
+      evidence: [],
+      reason: 'No graph-linked evidence was found for this page',
+      notes,
+    };
+  }
+
+  // Enrich REST-recheckable objects with a keyed content fingerprint.
+  for (const item of deduped) {
+    if (item.check?.rest?.kind === 'confluence') {
+      const observed = await getConfluencePage(api, item.check.rest.id);
+      if (observed.status === 'ok') item.sealedState.restVersion = observed.state.version;
+      else notes.push(`Confluence fingerprint unavailable for ${item.ari}: ${observed.reason}`);
+    }
+    if (item.check?.rest?.kind === 'jira') {
+      const observed = await getJiraIssue(api, item.check.rest.id);
+      if (observed.status === 'ok') {
+        item.sealedState.restStatus = observed.state.status;
+        item.sealedState.restDescription = observed.state.description;
+      } else {
+        notes.push(`Jira fingerprint unavailable for ${item.ari}: ${observed.reason}`);
+      }
+    }
+  }
+
+  return { ok: true, evidence: deduped, notes, reason: null };
+}
+
+/** Re-issues the identical queries as the same user to observe current state. */
+export async function observeEvidence(sealedEvidence) {
+  const observations = [];
+  for (const item of sealedEvidence || []) {
+    const check = item.check;
+    if (!check || !QUERIES[check.queryKey]) {
+      observations.push({ ari: item.ari, status: 'unknown', reason: 'No check descriptor was sealed' });
+      continue;
+    }
+    const result = await runGraphQuery(QUERIES[check.queryKey], check.variables);
+    if (!result.ok) {
+      observations.push({ ari: item.ari, status: 'unknown', reason: result.reason });
+      continue;
+    }
+    const connection = result.data?.[check.field] || {};
+    const node = (connection.edges || [])
+      .map((edge) => edge?.node)
+      .find((candidate) => candidate && candidate.id === check.id);
+    if (!node) {
+      // An empty graph result can mean a missing scope; never call it a change.
+      observations.push({ ari: item.ari, status: 'unknown', reason: 'Object was not returned by the re-query' });
+      continue;
+    }
+    const state = { ...item.sealedState };
+    if (node.status?.name !== undefined) state.status = node.status.name;
+    if (node.status?.statusCategory?.key !== undefined) state.statusCategory = node.status.statusCategory.key;
+    if (node.summary !== undefined) state.summary = node.summary;
+    if (node.title !== undefined) state.title = node.title;
+    if (node.status !== undefined && typeof node.status === 'string') state.status = node.status;
+    if (node.lastUpdatedAt !== undefined) state.lastUpdatedAt = node.lastUpdatedAt;
+    if (node.archived !== undefined) state.archived = Boolean(node.archived);
+    if (node.goalType?.state !== undefined) state.state = node.goalType.state;
+    if (node.updatedAt !== undefined) state.updatedAt = node.updatedAt;
+    if (node.name !== undefined && item.type === 'atlassian-user') state.name = node.name;
+
+    let restFailure = null;
+    if (item.check?.rest?.kind === 'confluence') {
+      const observed = await getConfluencePage(api, item.check.rest.id);
+      if (observed.status === 'ok') state.restVersion = observed.state.version;
+      else restFailure = observed.reason;
+    }
+    if (item.check?.rest?.kind === 'jira') {
+      const observed = await getJiraIssue(api, item.check.rest.id);
+      if (observed.status === 'ok') {
+        state.restStatus = observed.state.status;
+        state.restDescription = observed.state.description;
+      } else {
+        restFailure = observed.reason;
+      }
+    }
+
+    observations.push(restFailure
+      ? { ari: item.ari, status: 'unknown', reason: restFailure }
+      : { ari: item.ari, status: 'ok', state, errors: [] });
+  }
+  return observations;
+}
