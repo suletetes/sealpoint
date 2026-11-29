@@ -1,0 +1,19 @@
+# Dependencies and build artifacts
+node_modules/
+coverage/
+dist/
+build/
+*.tsbuildinfo
+
+# Forge local state and secrets
+.forge/
+.env
+.env.*
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
