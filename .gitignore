@@ -11,6 +11,11 @@ build/
 .env.*
 *.log
 
+# Generated diagram icon scratch files
+docs/diagrams/.icons/
+__pycache__/
+*.pyc
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
