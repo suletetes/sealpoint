@@ -4,7 +4,7 @@ Sealpoint is an Atlassian Forge app for Codegeist 2026. It records a decision in
 
 **Submission:** Apps for Software Teams, with one bonus prize selected: Best apps with Teamwork Graph integration.
 **Deadline:** 22 December 2026, 12:00 pm Pacific Time. Target submission date: 20 December 2026.
-**Current status:** Source implementation is complete and tested. The app is not yet deployed or installed. See [TASK-STATUS.md](TASK-STATUS.md) for the exact completion state and [YOUR-TODO.md](YOUR-TODO.md) for the remaining user actions.
+**Current status:** Source implementation is complete and tested. The app is not yet deployed or installed. Detailed task status and the remaining user actions are kept in local planning documents and are not published in this repository.
 
 ## Contents
 
@@ -82,10 +82,10 @@ The request path runs from the Confluence byline into a single UI resolver. The 
 | `sealpoint-app/src/actions.js` | Three read only Rovo and MCP actions |
 | `sealpoint-app/src/lib/` | Identity, KVS, hashing, tri state diff, REST and graph clients |
 | `sealpoint-app/tests/` | Jest suites with manual Forge module mocks |
-| `spec/` | Requirements, design, task plan, audit and test plan |
-| `codegeist-2026-research/` | Primary source research dossier and scoring records |
-| `docs/diagrams/` | Diagram generator, helpers and generated images |
-| Root audit files | Verification, skill log, task status and submission checklist |
+| `docs/diagrams/` | Four hand authored SVG diagrams |
+| `LICENSE` | MIT license text |
+
+Requirements, research, audits, task status and submission notes are kept locally and are not part of this repository.
 
 ## Prerequisites
 
@@ -128,7 +128,7 @@ forge variables set --environment production  SEALPOINT_HMAC_SECRET "<random-sec
 
 Replace `app.id` in `sealpoint-app/manifest.yml` with the UUID returned by `forge create`. No other code change is required.
 
-The app declares Confluence scopes, Jira read scope, Forge KVS scope and object level Teamwork Graph scopes. The full list with a one line justification for each is in [JUDGES.md](codegeist-2026-research/sealpoint/JUDGES.md).
+The app declares Confluence scopes, Jira read scope, Forge KVS scope and object level Teamwork Graph scopes. The full scope list, with a one line justification for each, is kept in the local judge guide and is not published here.
 
 ## Deploy and install
 
@@ -151,7 +151,7 @@ Create fresh Confluence content for testing. Seeded demo site data is not indexe
 
 ## Judge walkthrough
 
-The full step by step guide is in [JUDGES.md](codegeist-2026-research/sealpoint/JUDGES.md). The short version is:
+A detailed step by step guide is kept locally and is not published in this repository. The short version is:
 
 1. Install from the link as an organization admin.
 2. Load the sample data and wait for the graph ready state.
@@ -186,22 +186,21 @@ Logs carry a random correlation id, object ARI, outcome and duration. They conta
 | Accessibility | Manual | Keyboard only and screen reader pass on the real modal |
 | Reliability | Forge web trigger | Thirty invocations with no timeouts and no unhandled rate limits |
 
-The ten day executable plan is in [TEST-PLAN.md](spec/TEST-PLAN.md).
+A ten day executable test plan is kept locally and is not published in this repository.
 
-## Documentation index
+## Documentation in this repository
 
 | Document | Contents |
 |---|---|
-| [AUDIT-2026-11-27.md](AUDIT-2026-11-27.md) | Live rules verification, defect register, corrected design and score model |
-| [AUDIT-DEEP-2026-11-27.md](AUDIT-DEEP-2026-11-27.md) | Requirement traceability, task audit, security review and gap resolution |
-| [SKILL-LOG.md](SKILL-LOG.md) | Skills and research agents applied, with artifacts |
-| [TASK-STATUS.md](TASK-STATUS.md) | Per task completion state and blockers |
-| [YOUR-TODO.md](YOUR-TODO.md) | Remaining user actions with dates and commands |
-| [SUBMISSION-CHECK.md](SUBMISSION-CHECK.md) | Devpost form fields, testing instructions and bonus write up |
-| [spec/req.md](spec/req.md) | Functional and non functional requirements with acceptance criteria |
-| [spec/desig.md](spec/desig.md) | UX, visual system and technical architecture |
-| [spec/task.md](spec/task.md) | Task breakdown, critical path and risk register |
-| [Research dossier](codegeist-2026-research/Codegeist-2026-Research-Dossier.md) | Primary source platform and rules research |
+| [README.md](README.md) | This overview and quick reference |
+| [LICENSE](LICENSE) | MIT license text |
+| [Overview diagram](docs/diagrams/overview.svg) | Five stage flow and entry points |
+| [Seal flow](docs/diagrams/seal-flow.svg) | Evidence assembly and sealing |
+| [Check flow](docs/diagrams/check-flow.svg) | Same user re-query and tri-state diff |
+| [Surfaces](docs/diagrams/surfaces.svg) | One core behind three entry points |
+| [App README](sealpoint-app/README.md) | Deployable app structure and configuration |
+
+The detailed requirements, design, task plan, research dossier, audits, skill log, task status and submission checklist are local working documents. They are deliberately excluded from version control and from this remote repository.
 
 ## License
 

@@ -1,8 +1,8 @@
-# Sealpoint v2.2 — Forge app
+# Sealpoint v2.2: Forge app
 
 A decision in Confluence that reports when its Teamwork Graph evidence stops supporting it.
 
-**Status (27 Nov 2026):** source implementation complete; not yet deployed or installed. Deployment, judge-site testing, video and submission are execution tasks owned by the builder — see `../TASK-STATUS.md`.
+**Status (27 Nov 2026):** source implementation complete; not yet deployed or installed. Deployment, judge-site testing, video and submission are execution tasks owned by the builder and are tracked in local planning documents that are not published in this repository.
 
 ## Architecture
 
@@ -31,7 +31,7 @@ src/actions.js ──► rovo:agent + rovo:skill + rovo:mcp (read-only GET actio
 | `src/lib/twg.js` | Exact curated queries, error detection, bounded retry, 25-row pagination |
 | `src/lib/kvs.js` | Secret seal + per-actor viewer index; `FAIL_IF_EXISTS`; cursor-safe enumeration |
 | `src/lib/identity.js` | Fail-closed identity, keyed HMAC viewer keys and digests |
-| `src/lib/diff.js` | Tri-state diff — `unknown` never becomes `unchanged` |
+| `src/lib/diff.js` | Tri-state diff: `unknown` never becomes `unchanged` |
 | `src/lib/rest.js` | Confluence/Jira reads and the two real demo mutations |
 | `src/lib/access.js` | `authorize().onConfluenceContent(pageId).canRead()` gate |
 | `skills/decision-guardian/SKILL.md` | Reusable Rovo skill; semantic description + few-shot output contract |
@@ -41,8 +41,8 @@ src/actions.js ──► rovo:agent + rovo:skill + rovo:mcp (read-only GET actio
 - Identity comes only from `context.principal?.accountId ?? context.accountId`; missing identity returns no data.
 - `inputs.pageId` is a lookup hint only; `canReadPage()` is the authorisation gate in every action.
 - Canonical seals use `kvs.setSecret` (excluded from `kvs.query`); enumeration uses a per-actor regular-KVS index.
-- MCP tools return `{decisionId, pageId, status, version, sealedAt, summary, items}` — no ARIs, source URLs, hashes, raw graph nodes or decision text.
-- Logs carry a random correlation id, object ARI, outcome and duration — no accountId, names or content.
+- MCP tools return `{decisionId, pageId, status, version, sealedAt, summary, items}`. No ARIs, source URLs, hashes, raw graph nodes or decision text.
+- Logs carry a random correlation id, object ARI, outcome and duration. No accountId, names or content.
 - All digests are keyed HMACs using `SEALPOINT_HMAC_SECRET`; no bare hash of user content is stored.
 
 ## Local verification
@@ -55,7 +55,7 @@ npm run test:resolver
 npm run test:failure
 ```
 
-Manual Forge verification (requires an org-admin demo site) is in `../spec/TEST-PLAN.md`.
+Manual Forge verification requires an org-admin demo site. The executable test plan is a local working document and is not published in this repository.
 
 ## Required configuration
 

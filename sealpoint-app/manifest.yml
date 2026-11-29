@@ -1,5 +1,5 @@
-# Sealpoint v2.2 — deployable manifest
-# Canonical source: ../codegeist-2026-research/sealpoint/manifest.corrected.yml
+# Sealpoint v2.2 deployable manifest
+# Deployable manifest. A local research scaffold is kept outside this repository.
 # Replace the app id with the UUID returned by `forge create`.
 
 app:
@@ -83,7 +83,7 @@ modules:
         - Start with one line: "N decision(s) unsupported." or "No unsupported decisions found."
         - Then one block per unsupported decision containing exactly three
           labelled lines: "Decision:", "Evidence:", "Reason:".
-        - For each changed evidence object write: "<label> — sealed <X>, found <Y> (<ARI>)".
+        - For each changed evidence object write: "<label>: sealed <X>, found <Y> (<ARI>)".
         - Report changed, unchanged and unknown separately. Never describe an
           unknown object as safe. If a check could not run, say so plainly.
         - If nothing is unsupported, stop after the first line.

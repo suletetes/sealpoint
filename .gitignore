@@ -11,6 +11,19 @@ build/
 .env.*
 *.log
 
+# Local planning, research and audit artifacts. Kept on disk, not published.
+YOUR-TODO.md
+TASK-STATUS.md
+SUBMISSION-CHECK.md
+SKILL-LOG.md
+prompt.txt
+AUDIT-2026-11-27.md
+AUDIT-DEEP-2026-11-27.md
+deep-research-report.md
+codegeist-2026-research/
+spec/
+mew.txt
+
 # Python bytecode
 __pycache__/
 *.pyc
