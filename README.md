@@ -205,4 +205,6 @@ The ten day executable plan is in [TEST-PLAN.md](spec/TEST-PLAN.md).
 
 ## License
 
-No license has been granted and no license file is included. All rights are reserved by the author. The repository is private by default. Ask the owner before reusing the code or the written material.
+This project is released under the MIT License. See [LICENSE](LICENSE) for the full text.
+
+Copyright (c) 2026 Suleiman Abdulkadir.
