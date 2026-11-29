@@ -1,69 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="1280" height="540" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 620" width="1320" height="620" font-family="Arial, Helvetica, sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
     </marker>
   </defs>
-  <rect width="1280" height="540" fill="#ffffff"/>
-  <text x="640" y="44" text-anchor="middle" font-size="26" font-weight="bold" fill="#0f172a">Sealpoint: decision integrity on connected context</text>
-  <text x="640" y="72" text-anchor="middle" font-size="15" fill="#475569">A decision carries its evidence, detects change, and requires explicit re-confirmation.</text>
+
+  <rect width="1320" height="620" fill="#ffffff"/>
+
+  <text x="660" y="46" text-anchor="middle" font-size="28" font-weight="bold" fill="#0f172a">Sealpoint: decision integrity on connected context</text>
+  <text x="660" y="76" text-anchor="middle" font-size="15" fill="#475569">A decision carries its evidence, detects change, and requires explicit re-confirmation.</text>
 
   <g>
-    <rect x="30" y="130" width="210" height="120" rx="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
-    <text x="135" y="170" text-anchor="middle" font-size="18" font-weight="bold" fill="#4C1D95">1. Record</text>
-    <text x="135" y="198" text-anchor="middle" font-size="14" fill="#4C1D95">Decision statement</text>
-    <text x="135" y="220" text-anchor="middle" font-size="14" fill="#4C1D95">on a Confluence page</text>
+    <rect x="40" y="130" width="224" height="116" rx="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+    <text x="152" y="172" text-anchor="middle" font-size="19" font-weight="bold" fill="#4C1D95">1. Record</text>
+    <text x="152" y="202" text-anchor="middle" font-size="14" fill="#4C1D95">Decision statement</text>
+    <text x="152" y="226" text-anchor="middle" font-size="14" fill="#4C1D95">on a Confluence page</text>
   </g>
   <g>
-    <rect x="278" y="130" width="210" height="120" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
-    <text x="383" y="170" text-anchor="middle" font-size="18" font-weight="bold" fill="#075985">2. Assemble</text>
-    <text x="383" y="198" text-anchor="middle" font-size="14" fill="#075985">Teamwork Graph</text>
-    <text x="383" y="220" text-anchor="middle" font-size="14" fill="#075985">curated queries</text>
+    <rect x="294" y="130" width="224" height="116" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+    <text x="406" y="172" text-anchor="middle" font-size="19" font-weight="bold" fill="#075985">2. Assemble</text>
+    <text x="406" y="202" text-anchor="middle" font-size="14" fill="#075985">Teamwork Graph</text>
+    <text x="406" y="226" text-anchor="middle" font-size="14" fill="#075985">curated queries</text>
   </g>
   <g>
-    <rect x="526" y="130" width="210" height="120" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
-    <text x="631" y="170" text-anchor="middle" font-size="18" font-weight="bold" fill="#1E40AF">3. Seal</text>
-    <text x="631" y="198" text-anchor="middle" font-size="14" fill="#1E40AF">KVS snapshot with</text>
-    <text x="631" y="220" text-anchor="middle" font-size="14" fill="#1E40AF">keyed HMAC</text>
+    <rect x="548" y="130" width="224" height="116" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+    <text x="660" y="172" text-anchor="middle" font-size="19" font-weight="bold" fill="#1E40AF">3. Seal</text>
+    <text x="660" y="202" text-anchor="middle" font-size="14" fill="#1E40AF">KVS snapshot with</text>
+    <text x="660" y="226" text-anchor="middle" font-size="14" fill="#1E40AF">keyed HMAC</text>
   </g>
   <g>
-    <rect x="774" y="130" width="210" height="120" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
-    <text x="879" y="170" text-anchor="middle" font-size="18" font-weight="bold" fill="#92400E">4. Check</text>
-    <text x="879" y="198" text-anchor="middle" font-size="14" fill="#92400E">Same user re-query</text>
-    <text x="879" y="220" text-anchor="middle" font-size="14" fill="#92400E">plus REST fingerprints</text>
+    <rect x="802" y="130" width="224" height="116" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+    <text x="914" y="172" text-anchor="middle" font-size="19" font-weight="bold" fill="#92400E">4. Check</text>
+    <text x="914" y="202" text-anchor="middle" font-size="14" fill="#92400E">Same user re-query</text>
+    <text x="914" y="226" text-anchor="middle" font-size="14" fill="#92400E">plus REST fingerprints</text>
   </g>
   <g>
-    <rect x="1022" y="130" width="210" height="120" rx="12" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
-    <text x="1127" y="170" text-anchor="middle" font-size="18" font-weight="bold" fill="#065F46">5. Report</text>
-    <text x="1127" y="198" text-anchor="middle" font-size="14" fill="#065F46">Named objects</text>
-    <text x="1127" y="220" text-anchor="middle" font-size="14" fill="#065F46">and re-confirmation</text>
+    <rect x="1056" y="130" width="224" height="116" rx="12" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+    <text x="1168" y="172" text-anchor="middle" font-size="19" font-weight="bold" fill="#065F46">5. Report</text>
+    <text x="1168" y="202" text-anchor="middle" font-size="14" fill="#065F46">Named objects and</text>
+    <text x="1168" y="226" text-anchor="middle" font-size="14" fill="#065F46">re-confirmation</text>
   </g>
 
-  <path d="M 240 190 L 274 190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 488 190 L 522 190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 736 190 L 770 190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 984 190 L 1018 190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 264 188 L 290 188" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 518 188 L 544 188" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 772 188 L 798 188" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1026 188 L 1052 188" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <text x="640" y="305" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">One verification core, three entry points</text>
-  <g>
-    <rect x="170" y="340" width="260" height="90" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
-    <text x="300" y="375" text-anchor="middle" font-size="16" font-weight="bold" fill="#4C1D95">Confluence modal</text>
-    <text x="300" y="402" text-anchor="middle" font-size="13" fill="#4C1D95">Is this decision still valid?</text>
-  </g>
-  <g>
-    <rect x="510" y="340" width="260" height="90" rx="10" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
-    <text x="640" y="375" text-anchor="middle" font-size="16" font-weight="bold" fill="#065F46">Rovo agent and skill</text>
-    <text x="640" y="402" text-anchor="middle" font-size="13" fill="#065F46">Which decisions are unsupported?</text>
-  </g>
-  <g>
-    <rect x="850" y="340" width="260" height="90" rx="10" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
-    <text x="980" y="375" text-anchor="middle" font-size="16" font-weight="bold" fill="#065F46">MCP tools</text>
-    <text x="980" y="402" text-anchor="middle" font-size="13" fill="#065F46">Ask from a customer agent</text>
-  </g>
-  <path d="M 1127 254 L 1127 300 L 980 300 L 980 336" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 1127 300 L 640 300 L 640 336" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 640 300 L 300 300 L 300 336" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="660" y="300" text-anchor="middle" font-size="17" font-weight="bold" fill="#0f172a">Three entry points feed one verification core</text>
 
-  <rect x="170" y="468" width="940" height="44" rx="8" fill="#F1F5F9" stroke="#94A3B8"/>
-  <text x="640" y="496" text-anchor="middle" font-size="14" fill="#334155">Guardrail: an empty graph result means refusal. Unknown never becomes unchanged.</text>
+  <g>
+    <rect x="60" y="330" width="300" height="84" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+    <text x="210" y="366" text-anchor="middle" font-size="17" font-weight="bold" fill="#4C1D95">Confluence modal</text>
+    <text x="210" y="394" text-anchor="middle" font-size="13" fill="#4C1D95">Is this decision still valid?</text>
+  </g>
+  <g>
+    <rect x="510" y="330" width="300" height="84" rx="10" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+    <text x="660" y="366" text-anchor="middle" font-size="17" font-weight="bold" fill="#065F46">Rovo agent and skill</text>
+    <text x="660" y="394" text-anchor="middle" font-size="13" fill="#065F46">Which decisions are unsupported?</text>
+  </g>
+  <g>
+    <rect x="960" y="330" width="300" height="84" rx="10" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+    <text x="1110" y="366" text-anchor="middle" font-size="17" font-weight="bold" fill="#065F46">MCP tools</text>
+    <text x="1110" y="394" text-anchor="middle" font-size="13" fill="#065F46">Ask from a customer agent</text>
+  </g>
+
+  <path d="M 210 414 L 210 438 L 500 438 L 500 466" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 660 414 L 660 466" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1110 414 L 1110 438 L 820 438 L 820 466" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="360" y="470" width="600" height="90" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="660" y="502" text-anchor="middle" font-size="18" font-weight="bold" fill="#1E40AF">Verification core</text>
+  <text x="660" y="528" text-anchor="middle" font-size="14" fill="#1E40AF">Same-user re-query, REST reads, tri-state diff, named report</text>
+  <text x="660" y="550" text-anchor="middle" font-size="12" fill="#1E40AF">Implements steps 4 and 5</text>
+
+  <rect x="180" y="580" width="960" height="36" rx="8" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="660" y="603" text-anchor="middle" font-size="14" fill="#334155">Guardrail: an empty graph result means refusal. Unknown never becomes unchanged.</text>
 </svg>
