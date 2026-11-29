@@ -50,18 +50,24 @@ The app refuses to seal an empty evidence set. That behaviour makes the graph lo
 
 ## Architecture
 
-![Sealpoint architecture](docs/diagrams/architecture.svg)
+The diagrams are hand authored SVG source files with no external assets. Four small views replace one dense image, so each one stays readable in a README or a slide.
 
-The diagram is generated from code. Regenerate it with:
+| View | What it shows |
+|---|---|
+| [Overview](docs/diagrams/overview.svg) | Five stage flow and the three entry points |
+| [Seal flow](docs/diagrams/seal-flow.svg) | Curated query chain, evidence objects and KVS seal |
+| [Check flow](docs/diagrams/check-flow.svg) | Same user re-query, tri-state diff and refusal rules |
+| [Surfaces](docs/diagrams/surfaces.svg) | One verification core behind Confluence, Rovo and MCP |
 
-```bash
-python docs/diagrams/generate_architecture.py
-python docs/diagrams/check_ratio.py docs/diagrams/architecture.png docs/diagrams/architecture.svg
-```
-
-The generator inlines every icon into the SVG as a base64 data URI, so the diagram renders on GitHub and on any machine without local icon paths.
+![Sealpoint overview](docs/diagrams/overview.svg)
 
 The request path runs from the Confluence byline into a single UI resolver. The resolver dispatches explicit user actions to the evidence collector, the seal and check services, the sample loader and the demo helper. Read only actions are exposed to Rovo and MCP through one shared evaluation function. Teamwork Graph supplies cross product context without requiring a Jira installation, so judges install the app on Confluence only.
+
+![Evidence assembly and sealing](docs/diagrams/seal-flow.svg)
+
+![Decision check flow](docs/diagrams/check-flow.svg)
+
+![Three surfaces over one core](docs/diagrams/surfaces.svg)
 
 ## Repository layout
 
