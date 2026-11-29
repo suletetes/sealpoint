@@ -41,12 +41,12 @@
 
 | Skill | Where applied | Artifact |
 |---|---|---|
-| `diagram-as-code` (invoked) | Checked `diagrams` and Graphviz availability, used `Custom` nodes with locally generated PNG icons, rendered landscape PNG and SVG, ran the base64 icon inlining fix, and checked the aspect ratio | `docs/diagrams/generate_architecture.py`, `docs/diagrams/architecture.svg`, `docs/diagrams/architecture.png`, helper scripts copied into the repo |
+| `diagram-as-code` (invoked) | Checked `diagrams` and Graphviz, generated a first version, inspected the rendered PNG, rejected it as unreadable, then replaced it with four hand authored SVG source files. The SVGs are self contained, validate as XML, and need no external icons | `docs/diagrams/overview.svg`, `seal-flow.svg`, `check-flow.svg`, `surfaces.svg` |
 | `technical-writing` (invoked) | Applied README structure, active voice, defined acronyms on first use, consistent terminology, imperative commands, examples after concepts, and a validation pass | Root `README.md` |
 | `docs-guard` | Verified no em dashes or en dashes in the new README, checked every internal link target exists, and confirmed the diagram SVG has no absolute icon paths | README and SVG checks |
-| `verification-before-completion` | Ran the generator and ratio check instead of assuming the diagram rendered correctly; found and fixed a broken icon inlining step | Diagram pipeline |
+| `verification-before-completion` | Opened the generated PNG, saw that solid square icons and crossing arrows made it unreadable, replaced it with SVG views, and validated every SVG with an XML parser | Four readable diagrams |
 
-Diagram verification: 14 of 14 icons inlined, 0 missing, 0 absolute paths remaining. PNG and SVG both 6139 x 2269, ratio 2.71, landscape.
+Diagram verification: all four SVGs parse as valid XML, contain no external image references, and split the system into overview, seal flow, check flow and surfaces views.
 
 ## Part 2 — Research agents dispatched
 
@@ -148,7 +148,7 @@ Page data, console output and agent findings are untrusted web content; only cla
 - `sealpoint-app/` — complete Forge source: manifest, UI Kit frontend, backend modules, KVS/TWG/REST libraries, three test suites, mocks, skill, README.
 - `TASK-STATUS.md` — per-task completion evidence and user blockers.
 - `README.md` — detailed root README, no em dashes, with architecture diagram and full documentation index.
-- `docs/diagrams/` — diagram generator, portable SVG, PNG and helper scripts.
+- `docs/diagrams/` — four hand authored SVG diagrams with no external assets.
 - `codegeist-2026-research/sealpoint/manifest.corrected.yml` — deploy-ready manifest scaffold.
 - `codegeist-2026-research/codegeist_ideas_scored_2026-11-27.json` — internal scorer input/output.
 - `codegeist-2026-research/official-rubric-score-2026-11-27.json` — official-criteria scoring model.
