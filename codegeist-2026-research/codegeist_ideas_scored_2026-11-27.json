@@ -1,0 +1,31 @@
+{
+  "event": "Codegeist 2026 — Sealpoint v2.2 honest re-score after 27 Nov primary-source audit (equal 0.20 weights mirror the official five 20% criteria)",
+  "weights": { "feasibility": 1, "impact": 1, "innovation": 1, "demoability": 1, "rubric_fit": 1 },
+  "ideas": [
+    {
+      "name": "ContextGuard — assignment conflict sentinel (benchmark)",
+      "scores": { "feasibility": 4, "impact": 5, "innovation": 5, "demoability": 5, "rubric_fit": 5 },
+      "note": "Thesis-native by construction. Retained as the benchmark; not selected because a solo builder must nail multi-hop traversal and action-driven writes."
+    },
+    {
+      "name": "Sealpoint v2.2 — graph-linked decision integrity (CORRECTED, 27 Nov)",
+      "scores": { "feasibility": 3, "impact": 4, "innovation": 5, "demoability": 5, "rubric_fit": 5 },
+      "note": "SELECTED. Feasibility honestly downgraded 4->3: zero code exists, 25 days left, Preview modules, org-admin graph scope gate, ~5 min TWG propagation, no curated page->work-item query, MCP auth bug. Impact capped at 4 pending one real user interview. Innovation/demoability/rubric_fit unchanged: original scenario, deterministic seal->detect->name, load-bearing graph."
+    },
+    {
+      "name": "Golden Set — support-answer decay detector (benchmark)",
+      "scores": { "feasibility": 5, "impact": 5, "innovation": 4, "demoability": 5, "rubric_fit": 4 },
+      "note": "Strong measurable demo, weaker thesis fit and no bonus stack."
+    },
+    {
+      "name": "Fair Copy — release sign-off evidence seal (benchmark)",
+      "scores": { "feasibility": 5, "impact": 5, "innovation": 4, "demoability": 5, "rubric_fit": 5 },
+      "note": "High feasibility but off the load-bearing-graph thesis and independently install-tested by another entrant."
+    },
+    {
+      "name": "Sealpoint v1 — Confluence table seal (ABANDONED)",
+      "scores": { "feasibility": 4, "impact": 3, "innovation": 3, "demoability": 4, "rubric_fit": 3 },
+      "note": "Off-thesis: cosmetic graph, borrowed scenario, five-step aha."
+    }
+  ]
+}

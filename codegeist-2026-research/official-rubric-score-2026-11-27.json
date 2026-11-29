@@ -1,0 +1,28 @@
+{
+  "event": "Codegeist 2026 — Sealpoint v2.2 scored directly on the FIVE OFFICIAL judging criteria (0.20 each)",
+  "scale": "1-5 per criterion; judges assign no percentages — this is a planning model",
+  "criteria": [
+    { "key": "technological_implementation", "official": "Technological Implementation", "weight": 0.20 },
+    { "key": "design", "official": "Design", "weight": 0.20 },
+    { "key": "potential_impact", "official": "Potential Impact", "weight": 0.20 },
+    { "key": "innovation_idea", "official": "Innovation/Idea", "weight": 0.20 },
+    { "key": "presentation", "official": "Presentation", "weight": 0.20 }
+  ],
+  "scenarios": [
+    {
+      "name": "TODAY 27 Nov — current evidence only",
+      "scores": { "technological_implementation": 1, "design": 2, "potential_impact": 3, "innovation_idea": 5, "presentation": 1 },
+      "note": "No code, no installation link, no built UI, no video. Would fail Stage One viability, not just score low."
+    },
+    {
+      "name": "SOLID — core built, no user interview",
+      "scores": { "technological_implementation": 4, "design": 4, "potential_impact": 4, "innovation_idea": 5, "presentation": 5 },
+      "note": "G0-G9 pass; TWG bonus selected; video end-to-end. Impact capped at 4 without a real interview."
+    },
+    {
+      "name": "TARGET — core built + one real interview",
+      "scores": { "technological_implementation": 5, "design": 4, "potential_impact": 5, "innovation_idea": 5, "presentation": 5 },
+      "note": "Non-trivial multi-module implementation survives fresh-site testing; real before/after evidence quoted."
+    }
+  ]
+}

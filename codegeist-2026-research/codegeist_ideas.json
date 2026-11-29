@@ -1,0 +1,52 @@
+{
+  "event": "Codegeist 2026 — derived candidate projects (weights mirror the official equal 20% rubric)",
+  "weights": {
+    "feasibility": 1,
+    "impact": 1,
+    "innovation": 1,
+    "demoability": 1,
+    "rubric_fit": 1
+  },
+  "ideas": [
+    {
+      "name": "ContextGuard — assignment conflict sentinel (Jira panel + rovo:agent + rovo:skill/action + TWG)",
+      "scores": { "feasibility": 4, "impact": 5, "innovation": 5, "demoability": 5, "rubric_fit": 5 },
+      "note": "On work-item assignment, checks the item against recorded decisions in TWG and comments conflicts with citations. Claims Agents + TWG bonuses. Fully in-Forge; grounded in a real community-requested workflow."
+    },
+    {
+      "name": "Fair Copy — release sign-off evidence seal (Jira + Confluence + TWG)",
+      "scores": { "feasibility": 5, "impact": 5, "innovation": 4, "demoability": 5, "rubric_fit": 5 },
+      "note": "Brief for the signer, conditions that follow into next release, sealed record page. Independently install-tested by another entrant (Nov 13). Claims TWG bonus with graceful degradation."
+    },
+    {
+      "name": "Golden Set — support-answer decay detector (JSM + Confluence)",
+      "scores": { "feasibility": 5, "impact": 5, "innovation": 4, "demoability": 5, "rubric_fit": 4 },
+      "note": "Ties resolved answers to the help article they rely on; when the article is edited, shows which answers are now wrong. Independently install-tested; one-click demo data. Rovo optional."
+    },
+    {
+      "name": "Proof of Done — block Done when a PR weakens its tests (Jira + Bitbucket)",
+      "scores": { "feasibility": 4, "impact": 5, "innovation": 4, "demoability": 4, "rubric_fit": 4 },
+      "note": "Workflow validator / merge check prevents marking Done when the linked PR reduces test coverage. Two-scope Jira+Bitbucket split needs two install links — demo friction."
+    },
+    {
+      "name": "Decision Archaeology Agent — 'why is this the way it is?' (Confluence + rovo:agent + TWG curated queries)",
+      "scores": { "feasibility": 4, "impact": 4, "innovation": 4, "demoability": 4, "rubric_fit": 5 },
+      "note": "Answers 'why' with cited decisions, linked work items and owners across the graph. Claims Agents + TWG bonuses. Strong thesis fit; depends on curated-query coverage."
+    },
+    {
+      "name": "Incident blast-radius correlator (JSM/Opsgenie + Compass + TWG)",
+      "scores": { "feasibility": 3, "impact": 4, "innovation": 4, "demoability": 3, "rubric_fit": 4 },
+      "note": "Correlates an incident with services, owners and recent changes. High value but Compass + JSM + TWG depth is a large build with fragile seeded data."
+    },
+    {
+      "name": "Onboarding context companion (TWG-powered Rovo agent)",
+      "scores": { "feasibility": 5, "impact": 3, "innovation": 2, "demoability": 4, "rubric_fit": 4 },
+      "note": "Mirrors an Atlassian example app — low innovation risk but the concept is not novel to judges."
+    },
+    {
+      "name": "Compliance evidence vault (Confluence + rovo:mcp + Marketplace listing)",
+      "scores": { "feasibility": 3, "impact": 4, "innovation": 4, "demoability": 3, "rubric_fit": 4 },
+      "note": "Governance records exposed as MCP tools to customer agents. Claims MCP + Marketplace bonuses; Marketplace review (~1 week) is a hard deadline risk."
+    }
+  ]
+}
