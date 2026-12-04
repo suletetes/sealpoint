@@ -120,6 +120,8 @@ export async function loadSample(payload = {}, context = {}) {
 export async function removeSample(payload = {}, context = {}) {
   const actor = requireActor(context, payload.context);
   const pageId = String(payload.pageId || context.extension?.content?.id || '').trim();
+  // FR-17: only a user who can read the trigger page may remove its sample.
+  await assertReadable(pageId);
   const record = await kvs.get(sampleKey(pageId));
   if (!record) return { status: 'clean', removed: { pages: 0, issues: 0 }, message: 'No sample data existed.' };
 

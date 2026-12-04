@@ -3,6 +3,7 @@ import { viewerKey } from './identity';
 
 export const SEAL_PREFIX = 'seal:v1:page:';
 export const VIEWER_PREFIX = 'seal:v1:viewer:';
+export const DRAFT_PREFIX = 'draft:v1:';
 const MAX_PAGES = 20;
 
 export function sealKey(pageId, decisionId) {

@@ -1,9 +1,11 @@
+import { kvs } from '@forge/kvs';
 import { requireActor, viewerKey } from './lib/identity';
 import { sealFingerprint } from './lib/hash';
-import { readSeal, writeSeal } from './lib/kvs';
+import { readSeal, writeSeal, DRAFT_PREFIX } from './lib/kvs';
 import { assertReadable } from './lib/access';
 import { collectFromGraph, observeEvidence } from './evidence';
 import { compareEvidence, summaryLine } from './lib/diff';
+import { setCorrelation, newCorrelationId, emit } from './lib/log';
 
 function identifiers(payload, context) {
   const pageId = String(payload.pageId || context.extension?.content?.id || '').trim();
@@ -20,7 +22,10 @@ function decisionRecord({ pageId, decisionId, statement, evidence, actor, versio
     pageId,
     statement: String(statement || '').slice(0, 500),
     sealedAt,
-    sealedViewerKey: viewerKey(actor),
+    // FR-05 sealer identity + FR-17/17a non-reversible viewer key. Both live in
+    // the encrypted canonical seal; only the viewer key reaches the KVS index.
+    sealerAccountId: actor,
+    sealerViewerKey: viewerKey(actor),
     evidence: (evidence || []).map((item) => ({
       ari: item.ari,
       type: item.type,
@@ -35,6 +40,15 @@ function decisionRecord({ pageId, decisionId, statement, evidence, actor, versio
   };
   record.hash = sealFingerprint(record);
   return record;
+}
+
+async function draftStatement(pageId) {
+  try {
+    const draft = await kvs.get(`${DRAFT_PREFIX}${pageId}`);
+    return String(draft?.statement ?? '').trim();
+  } catch (error) {
+    return '';
+  }
 }
 
 /** WRITES ONLY from a resolver-driven UI action, never from an action/MCP tool. */
@@ -61,10 +75,19 @@ export async function sealDecision(payload = {}, context = {}) {
     };
   }
 
+  // FR-01: the decision statement is required. Prefer an explicit payload,
+  // then a previously recorded draft, then an existing seal (force re-seal).
+  let statement = String(payload.statement ?? '').trim();
+  if (!statement) statement = await draftStatement(ids.pageId);
+  if (!statement) statement = String(existing?.statement ?? '').trim();
+  if (!statement) {
+    return { status: 'refused', reason: 'A decision statement is required.', sealCreated: false };
+  }
+
   const record = decisionRecord({
     pageId: ids.pageId,
     decisionId: ids.decisionId,
-    statement: payload.statement,
+    statement,
     evidence: assembled.evidence,
     actor,
     version: existing ? existing.version + 1 : 1,
@@ -93,6 +116,7 @@ export async function evaluateRecord(record) {
 export async function checkDecision(payload = {}, context = {}) {
   const actor = requireActor(context, payload.context);
   const ids = identifiers(payload, context);
+  setCorrelation(newCorrelationId());
   await assertReadable(ids.pageId);
   const record = await readSeal(ids.pageId, ids.decisionId);
   if (!record) {
@@ -100,6 +124,7 @@ export async function checkDecision(payload = {}, context = {}) {
   }
   const observations = await observeEvidence(record.evidence);
   const comparison = compareEvidence(record.evidence, observations);
+  emit({ event: 'check.result', decisionId: record.decisionId, outcome: comparison.status, changed: comparison.changedCount, unknown: comparison.unknownCount, total: comparison.total });
   return {
     ...comparison,
     summary: summaryLine(comparison),

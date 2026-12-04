@@ -1,4 +1,5 @@
 import { hmacDigest } from './identity';
+import { canonicalize } from './canonical';
 
 async function parse(response) {
   if (!response) return { ok: false, reason: 'No response from Atlassian REST API' };
@@ -53,7 +54,10 @@ export async function getJiraIssue(api, issueIdOrKey) {
       status: fields.status?.name ?? null,
       statusCategory: fields.status?.statusCategory?.key ?? null,
       summary: fields.summary ?? null,
-      description: hmacDigest(String(fields.description || '')),
+      // Jira Cloud v3 returns description as an Atlassian Document Format
+      // object; `String(obj)` would be "[object Object]" and never detect a
+      // change. Canonicalise the structure before keyed hashing.
+      description: hmacDigest(canonicalize(fields.description ?? null)),
     },
   };
 }

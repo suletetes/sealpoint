@@ -1,4 +1,5 @@
 import api from '@forge/api';
+import { emit } from './log';
 
 const MAX_ATTEMPTS = 3;
 
@@ -94,11 +95,16 @@ async function callGraph(query, variables) {
 
 /** Returns {ok, data, reason}. Never converts a failed call into an empty success. */
 export async function runGraphQuery(query, variables) {
+  const started = Date.now();
   let last = { ok: false, reason: 'Teamwork Graph query did not run', data: null };
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     try {
       const json = await callGraph(query, variables);
-      if (isGraphOk(json)) return { ok: true, data: json.data, reason: null };
+      if (isGraphOk(json)) {
+        // FR-21: log outcome + duration, never variables or query text.
+        emit({ event: 'twg.query', outcome: 'ok', attempt, durationMs: Date.now() - started });
+        return { ok: true, data: json.data, reason: null };
+      }
       last = {
         ok: false,
         data: json?.data || null,
@@ -113,6 +119,7 @@ export async function runGraphQuery(query, variables) {
       await sleep(Math.min(1200, 200 * 2 ** attempt) + Math.floor(Math.random() * 250));
     }
   }
+  emit({ event: 'twg.query', outcome: 'error', attempts: MAX_ATTEMPTS, durationMs: Date.now() - started });
   return last;
 }
 

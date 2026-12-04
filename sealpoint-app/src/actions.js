@@ -40,10 +40,11 @@ export async function getDecision(payload = {}, context = {}) {
     decisions: [{
       ...dto(record),
       statement: record.statement,
+      // App-owned DTO only (FR-16/T6.5): label + type. No sealedState, no
+      // keyed hashes, no account identifiers, no ARIs, no source URLs.
       sealedItems: record.evidence.map((item) => ({
         label: item.label,
         type: item.type,
-        sealedState: item.sealedState,
       })),
       supersededBy: record.supersededBy || null,
     }],

@@ -229,10 +229,10 @@ const App = () => {
         <Lozenge appearance={statusAppearance(headerStatus)}>{headerStatus}</Lozenge>
       </Inline>
 
-      {data?.statement || statement ? (
+      {(data?.statement || data?.draft?.statement || statement) ? (
         <Box>
           <Text as="span" weight="bold">Decision: </Text>
-          <Text as="span">{data?.statement || statement}</Text>
+          <Text as="span">{data?.statement || data?.draft?.statement || statement}</Text>
         </Box>
       ) : null}
 
@@ -270,7 +270,7 @@ const App = () => {
           <Button
             appearance="primary"
             isDisabled={busy || !graphReady}
-            onClick={() => run('seal', { statement: statement || data?.statement }, { total: evidence.length })}
+            onClick={() => run('seal', { statement: statement || data?.draft?.statement || data?.statement }, { total: evidence.length })}
           >
             Seal decision
           </Button>
@@ -318,9 +318,9 @@ const App = () => {
           </Stack>
         </SectionMessage>
       ) : (
-        <Button isDisabled={busy} onClick={() => {
-          run('loadSample');
+        <Button isDisabled={busy} onClick={async () => {
           setGraphReady(false);
+          await run('loadSample');
           pollEvidence(0);
         }}>Load sample</Button>
       )}

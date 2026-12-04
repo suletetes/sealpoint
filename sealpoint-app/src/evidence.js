@@ -3,6 +3,7 @@ import { QUERIES, collectConnection, runGraphQuery } from './lib/twg';
 import { pageAri, userAri } from './lib/ari';
 import { getConfluencePage, getJiraIssue } from './lib/rest';
 import { requireActor } from './lib/identity';
+import { canReadPage } from './lib/access';
 
 const MAX_WORK_ITEMS = 5;
 
@@ -127,6 +128,12 @@ export async function collectFromGraph(payload = {}, context = {}) {
   if (!/^\d+$/.test(pageId) || !cloudId) {
     return { ok: false, reason: 'A numeric page id and cloudId are required', evidence: [] };
   }
+  // FR-17: this function is also a standalone Forge handler; never assemble
+  // evidence for a page the current user cannot read. Fail closed as a
+  // refusal (T1.4 ok:false), not a thrown error.
+  if (!(await canReadPage(pageId))) {
+    return { ok: false, evidence: [], reason: 'The current user cannot read this page' };
+  }
 
   const pageIdentifier = pageAri(pageId, cloudId);
   const notes = [];
@@ -185,12 +192,22 @@ export async function collectFromGraph(payload = {}, context = {}) {
     }
   }
 
-  const deduped = uniqueBy(evidence, (item) => item.ari).slice(0, 25);
+  const deduped = uniqueBy(evidence, (item) => item.ari);
   if (deduped.length === 0) {
     return {
       ok: false,
       evidence: [],
       reason: 'No graph-linked evidence was found for this page',
+      notes,
+    };
+  }
+  // FR-04: a decision seals 1-25 objects. An oversized union refuses; it is
+  // never silently truncated.
+  if (deduped.length > 25) {
+    return {
+      ok: false,
+      evidence: [],
+      reason: `Evidence union exceeds the 25-object limit (${deduped.length} objects); refusing to seal. Narrow the linked evidence.`,
       notes,
     };
   }
@@ -216,60 +233,73 @@ export async function collectFromGraph(payload = {}, context = {}) {
   return { ok: true, evidence: deduped, notes, reason: null };
 }
 
+/** Bounded concurrency (≤5) for independent re-checks; order-independent output. */
+async function mapLimit(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  async function run() {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      results[index] = await worker(items[index], index);
+    }
+  }
+  const size = Math.max(1, Math.min(limit, items.length || 1));
+  await Promise.all(Array.from({ length: size }, () => run()));
+  return results;
+}
+
+async function observeOne(item) {
+  const check = item.check;
+  if (!check || !QUERIES[check.queryKey]) {
+    return { ari: item.ari, status: 'unknown', reason: 'No check descriptor was sealed' };
+  }
+  const result = await runGraphQuery(QUERIES[check.queryKey], check.variables);
+  if (!result.ok) {
+    return { ari: item.ari, status: 'unknown', reason: result.reason };
+  }
+  const connection = result.data?.[check.field] || {};
+  const node = (connection.edges || [])
+    .map((edge) => edge?.node)
+    .find((candidate) => candidate && candidate.id === check.id);
+  if (!node) {
+    // An empty graph result can mean a missing scope; never call it a change.
+    return { ari: item.ari, status: 'unknown', reason: 'Object was not returned by the re-query' };
+  }
+  const state = { ...item.sealedState };
+  if (node.status?.name !== undefined) state.status = node.status.name;
+  if (node.status?.statusCategory?.key !== undefined) state.statusCategory = node.status.statusCategory.key;
+  if (node.summary !== undefined) state.summary = node.summary;
+  if (node.title !== undefined) state.title = node.title;
+  if (node.status !== undefined && typeof node.status === 'string') state.status = node.status;
+  if (node.lastUpdatedAt !== undefined) state.lastUpdatedAt = node.lastUpdatedAt;
+  if (node.archived !== undefined) state.archived = Boolean(node.archived);
+  if (node.goalType?.state !== undefined) state.state = node.goalType.state;
+  if (node.updatedAt !== undefined) state.updatedAt = node.updatedAt;
+  if (node.name !== undefined && item.type === 'atlassian-user') state.name = node.name;
+
+  let restFailure = null;
+  if (item.check?.rest?.kind === 'confluence') {
+    const observed = await getConfluencePage(api, item.check.rest.id);
+    if (observed.status === 'ok') state.restVersion = observed.state.version;
+    else restFailure = observed.reason;
+  }
+  if (item.check?.rest?.kind === 'jira') {
+    const observed = await getJiraIssue(api, item.check.rest.id);
+    if (observed.status === 'ok') {
+      state.restStatus = observed.state.status;
+      state.restDescription = observed.state.description;
+    } else {
+      restFailure = observed.reason;
+    }
+  }
+
+  return restFailure
+    ? { ari: item.ari, status: 'unknown', reason: restFailure }
+    : { ari: item.ari, status: 'ok', state, errors: [] };
+}
+
 /** Re-issues the identical queries as the same user to observe current state. */
 export async function observeEvidence(sealedEvidence) {
-  const observations = [];
-  for (const item of sealedEvidence || []) {
-    const check = item.check;
-    if (!check || !QUERIES[check.queryKey]) {
-      observations.push({ ari: item.ari, status: 'unknown', reason: 'No check descriptor was sealed' });
-      continue;
-    }
-    const result = await runGraphQuery(QUERIES[check.queryKey], check.variables);
-    if (!result.ok) {
-      observations.push({ ari: item.ari, status: 'unknown', reason: result.reason });
-      continue;
-    }
-    const connection = result.data?.[check.field] || {};
-    const node = (connection.edges || [])
-      .map((edge) => edge?.node)
-      .find((candidate) => candidate && candidate.id === check.id);
-    if (!node) {
-      // An empty graph result can mean a missing scope; never call it a change.
-      observations.push({ ari: item.ari, status: 'unknown', reason: 'Object was not returned by the re-query' });
-      continue;
-    }
-    const state = { ...item.sealedState };
-    if (node.status?.name !== undefined) state.status = node.status.name;
-    if (node.status?.statusCategory?.key !== undefined) state.statusCategory = node.status.statusCategory.key;
-    if (node.summary !== undefined) state.summary = node.summary;
-    if (node.title !== undefined) state.title = node.title;
-    if (node.status !== undefined && typeof node.status === 'string') state.status = node.status;
-    if (node.lastUpdatedAt !== undefined) state.lastUpdatedAt = node.lastUpdatedAt;
-    if (node.archived !== undefined) state.archived = Boolean(node.archived);
-    if (node.goalType?.state !== undefined) state.state = node.goalType.state;
-    if (node.updatedAt !== undefined) state.updatedAt = node.updatedAt;
-    if (node.name !== undefined && item.type === 'atlassian-user') state.name = node.name;
-
-    let restFailure = null;
-    if (item.check?.rest?.kind === 'confluence') {
-      const observed = await getConfluencePage(api, item.check.rest.id);
-      if (observed.status === 'ok') state.restVersion = observed.state.version;
-      else restFailure = observed.reason;
-    }
-    if (item.check?.rest?.kind === 'jira') {
-      const observed = await getJiraIssue(api, item.check.rest.id);
-      if (observed.status === 'ok') {
-        state.restStatus = observed.state.status;
-        state.restDescription = observed.state.description;
-      } else {
-        restFailure = observed.reason;
-      }
-    }
-
-    observations.push(restFailure
-      ? { ari: item.ari, status: 'unknown', reason: restFailure }
-      : { ari: item.ari, status: 'ok', state, errors: [] });
-  }
-  return observations;
+  return mapLimit(sealedEvidence || [], 5, observeOne);
 }

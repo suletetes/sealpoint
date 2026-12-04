@@ -1,6 +1,6 @@
 import { kvs } from '@forge/kvs';
 import { requireActor, viewerKey } from './lib/identity';
-import { readSeal } from './lib/kvs';
+import { readSeal, DRAFT_PREFIX } from './lib/kvs';
 import { canReadPage } from './lib/access';
 import { collectFromGraph } from './evidence';
 import { sealDecision, checkDecision, reconfirmDecision, supersedeDecision } from './decision';
@@ -8,7 +8,7 @@ import { loadSample, removeSample } from './sample';
 import { simulateChange } from './demo';
 
 function draftKey(pageId) {
-  return `draft:v1:${pageId}`;
+  return `${DRAFT_PREFIX}${pageId}`;
 }
 
 function ids(payload, context) {
@@ -31,7 +31,11 @@ export async function main({ payload = {}, context = {} } = {}) {
   try {
     const actor = requireActor(context, payload.context);
     const pageId = pageIdFrom(payload, context);
-    await canReadPage(pageId);
+    // FR-17: fail closed. The page-read check result is authoritative; a
+    // non-numeric or unreadable page id is refused before any read or write.
+    if (!(await canReadPage(pageId))) {
+      return { status: 'refused', reason: 'You do not have access to this page.' };
+    }
     const identity = { viewerKey: viewerKey(actor) };
 
     switch (action) {
@@ -40,6 +44,7 @@ export async function main({ payload = {}, context = {} } = {}) {
         const record = await readSeal(pageId, decisionId);
         const draft = await kvs.get(draftKey(pageId));
         const sample = await kvs.get(`sample:v1:${pageId}`);
+        // `draft` carries the recorded statement for the unsealed view.
         if (!record && !draft) return { view: 'empty', ...identity, sample: Boolean(sample) };
         if (!record) return { view: 'unsealed', draft, ...identity, sample: Boolean(sample) };
         return {
