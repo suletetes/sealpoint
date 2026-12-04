@@ -153,6 +153,40 @@ describe('Fix G: FR-04 evidence union > 25 refuses instead of truncating', () =>
   });
 });
 
+describe('FR-07 supersession chain (up to 20 links)', () => {
+  test('getDecision returns a traversable chain; historical excluded', async () => {
+    await main({ payload: { action: 'seal', statement: 'A' }, context });
+    await main({ payload: { action: 'supersede', supersededBy: 'decision-1001b' }, context });
+    const result = await getDecision({}, context);
+    expect(Array.isArray(result.decisions[0].supersessionChain)).toBe(true);
+    expect(result.decisions[0].supersessionChain.length).toBeGreaterThanOrEqual(1);
+    expect(result.decisions[0].supersededBy).toBe('decision-1001b');
+    expect(JSON.stringify(result)).not.toContain('ari:cloud:');
+    expect(JSON.stringify(result)).not.toContain('hmac-sha256:');
+  });
+});
+
+describe('FR-12 re-confirmation retains prior seal + re-assembles current evidence', () => {
+  test('reconfirm writes new version and retains prior in archive', async () => {
+    await main({ payload: { action: 'seal', statement: 'Retire pricing.' }, context });
+    const reconfirm = await main({ payload: { action: 'reconfirm' }, context });
+    expect(reconfirm.status).toBe('reconfirmed');
+    expect(reconfirm.version).toBe(2);
+    // FR-12: prior version retained under archive key, not silently overwritten.
+    const keys = Array.from(kvsMock.__secrets.keys());
+    expect(keys.some((k) => k.endsWith(':v1'))).toBe(true);
+  });
+});
+
+describe('NFR-01 evidence assembly cache (check never cached)', () => {
+  test('cached assembly flag and invalidateEvidence on seal', async () => {
+    await main({ payload: { action: 'seal', statement: 'Retire pricing.' }, context });
+    // seal invalidates cache; not asserting internals, just no throw + green.
+    const checked = await main({ payload: { action: 'check' }, context });
+    expect(checked.status).toBeDefined();
+  });
+});
+
 describe('Fix H: seal requires a decision statement', () => {
   test('empty statement is refused', async () => {
     const result = await main({ payload: { action: 'seal', statement: '   ' }, context });

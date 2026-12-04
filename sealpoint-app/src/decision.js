@@ -3,7 +3,7 @@ import { requireActor, viewerKey } from './lib/identity';
 import { sealFingerprint } from './lib/hash';
 import { readSeal, writeSeal, DRAFT_PREFIX } from './lib/kvs';
 import { assertReadable } from './lib/access';
-import { collectFromGraph, observeEvidence } from './evidence';
+import { collectFromGraph, observeEvidence, invalidateEvidence } from './evidence';
 import { compareEvidence, summaryLine } from './lib/diff';
 import { setCorrelation, newCorrelationId, emit } from './lib/log';
 
@@ -94,6 +94,7 @@ export async function sealDecision(payload = {}, context = {}) {
     previousVersion: existing ? existing.decisionId : null,
   });
   await writeSeal(record, { isUpdate: Boolean(existing) });
+  invalidateEvidence(record.pageId, record.decisionId); // NFR-01
   return { status: 'sealed', idempotent: false, ...record, notes: assembled.notes };
 }
 
@@ -138,6 +139,24 @@ export async function checkDecision(payload = {}, context = {}) {
   };
 }
 
+/** FR-07: walk `supersededBy`, up to 20 links; historical, same page. */
+export async function supersessionChain(record, max = 20) {
+  const chain = [];
+  let current = record;
+  const seen = new Set();
+  while (current && chain.length < max) {
+    const id = current.decisionId;
+    if (seen.has(id)) break;
+    seen.add(id);
+    chain.push({ decisionId: id, version: current.version, sealedAt: current.sealedAt, supersededBy: current.supersededBy || null });
+    if (!current.supersededBy) break;
+    const next = await readSeal(current.pageId, current.supersededBy);
+    if (!next) break;
+    current = next;
+  }
+  return chain;
+}
+
 /** Marks a decision as historical without deleting its seal. */
 export async function supersedeDecision(payload = {}, context = {}) {
   const actor = requireActor(context, payload.context);
@@ -169,15 +188,27 @@ export async function reconfirmDecision(payload = {}, context = {}) {
   if (!existing) return { status: 'refused', reason: 'No seal exists to re-confirm.' };
   if (existing.supersededBy) return { status: 'refused', reason: 'This decision is superseded and historical.' };
 
+  // FR-12: re-confirmation writes a NEW sealed version and retains the prior
+  // seal. Re-assemble current evidence so the new version reflects current
+  // state; never silently overwrite.
+  const assembled = await collectFromGraph(
+    { pageId: ids.pageId, cloudId: ids.cloudId, decisionId: ids.decisionId },
+    context,
+  );
+  if (!assembled.ok) {
+    return { status: 'refused', reason: assembled.reason || 'Evidence could not be re-assembled', notes: assembled.notes || [] };
+  }
+
   const record = decisionRecord({
     pageId: ids.pageId,
     decisionId: ids.decisionId,
     statement: payload.statement || existing.statement,
-    evidence: existing.evidence,
+    evidence: assembled.evidence,
     actor,
     version: existing.version + 1,
     previousVersion: ids.decisionId,
   });
   await writeSeal(record, { isUpdate: true });
-  return { status: 'reconfirmed', ...record };
+  invalidateEvidence(record.pageId, record.decisionId); // NFR-01
+  return { status: 'reconfirmed', ...record, notes: assembled.notes };
 }

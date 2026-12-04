@@ -39,10 +39,10 @@ const query = jest.fn(() => {
 });
 
 const kvs = {
-  set: jest.fn(async (key, value) => { store.set(key, value); }),
+  set: jest.fn(async (key, value, options) => { if (options?.keyPolicy === 'FAIL_IF_EXISTS' && store.has(key)) { throw new Error('key already exists'); } store.set(key, value); }),
   get: jest.fn(async (key) => store.get(key)),
   delete: jest.fn(async (key) => { store.delete(key); }),
-  setSecret: jest.fn(async (key, value) => { secrets.set(key, value); }),
+  setSecret: jest.fn(async (key, value, options) => { if (options?.keyPolicy === 'FAIL_IF_EXISTS' && secrets.has(key)) { throw new Error('key already exists'); } secrets.set(key, value); }),
   getSecret: jest.fn(async (key) => secrets.get(key)),
   deleteSecret: jest.fn(async (key) => { secrets.delete(key); }),
   query,

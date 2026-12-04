@@ -10,6 +10,11 @@ export function sealKey(pageId, decisionId) {
   return `${SEAL_PREFIX}${pageId}:${decisionId}`;
 }
 
+/** Retained prior version (FR-12). Never silently overwrite history. */
+export function archiveKey(sealKeyString, version) {
+  return `${sealKeyString}:v${version}`;
+}
+
 export function viewerIndexKey(viewerIdentifier, decisionId) {
   return `${VIEWER_PREFIX}${viewerIdentifier}::${decisionId}`;
 }
@@ -25,6 +30,14 @@ export async function readSeal(pageId, decisionId) {
  */
 export async function writeSeal(record, { isUpdate = false } = {}) {
   const key = sealKey(record.pageId, record.decisionId);
+  if (isUpdate) {
+    // FR-12: retain the prior sealed version before replacing it. Read-then-
+    // write version check (no atomic CAS on secrets in @forge/kvs).
+    const current = await kvs.getSecret(key);
+    if (current) {
+      await kvs.setSecret(archiveKey(key, current.version ?? 'prev'), current, { keyPolicy: 'OVERRIDE' });
+    }
+  }
   await kvs.setSecret(key, record, {
     keyPolicy: isUpdate ? 'OVERRIDE' : 'FAIL_IF_EXISTS',
   });

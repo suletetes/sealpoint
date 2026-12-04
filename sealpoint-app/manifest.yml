@@ -86,7 +86,7 @@ modules:
         - Start with one line: "N decision(s) unsupported." or "No unsupported decisions found."
         - Then one block per unsupported decision containing exactly three
           labelled lines: "Decision:", "Evidence:", "Reason:".
-        - For each changed evidence object write: "<label>: sealed <X>, found <Y> (<ARI>)".
+        - For each changed evidence object write: "<label>: sealed <X>, found <Y>".
         - Report changed, unchanged and unknown separately. Never describe an
           unknown object as safe. If a check could not run, say so plainly.
         - If nothing is unsupported, stop after the first line.
@@ -105,7 +105,7 @@ modules:
       name: Get decision
       function: get-decision-fn
       actionVerb: GET
-      description: Return a recorded decision, its sealed evidence fingerprints, and its supersession chain. Use when asked what a decision was based on.
+      description: Return a recorded decision, its sealed evidence objects, and its supersession chain. Use when asked what a decision was based on.
       inputs:
         pageId:
           title: Confluence page id

@@ -7,6 +7,29 @@ import { canReadPage } from './lib/access';
 
 const MAX_WORK_ITEMS = 5;
 
+// NFR-01: cache ONLY evidence assembly, 30s, keyed pageId + decisionId +
+// cloudId, invalidated on seal / re-confirmation. Check results are never
+// cached. In-memory per function instance; correctness preserved (check
+// re-reads live state; assembly may reuse a fresh cached set).
+const EVIDENCE_CACHE = new Map();
+const EVIDENCE_TTL_MS = 30000;
+
+function evidenceCacheKey(pageId, cloudId, decisionId) {
+  return `${pageId}|${cloudId}|${decisionId || ''}`;
+}
+
+export function invalidateEvidence(pageId, decisionId) {
+  for (const key of Array.from(EVIDENCE_CACHE.keys())) {
+    if (key.startsWith(`${pageId}|`) && (decisionId === undefined || key.endsWith(`|${decisionId}`))) {
+      EVIDENCE_CACHE.delete(key);
+    }
+  }
+}
+
+export function clearEvidenceCache() {
+  EVIDENCE_CACHE.clear();
+}
+
 function uniqueBy(items, keyFn) {
   const seen = new Set();
   return items.filter((item) => {
@@ -135,6 +158,13 @@ export async function collectFromGraph(payload = {}, context = {}) {
     return { ok: false, evidence: [], reason: 'The current user cannot read this page' };
   }
 
+  // NFR-01: reuse a fresh cached assembly if present.
+  const cacheKey = evidenceCacheKey(pageId, cloudId, payload.decisionId);
+  const cached = EVIDENCE_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.at <= EVIDENCE_TTL_MS) {
+    return { ...cached.result, cached: true };
+  }
+
   const pageIdentifier = pageAri(pageId, cloudId);
   const notes = [];
   const ownersResult = await collectConnection(QUERIES.owners, { id: pageIdentifier }, 'confluencePageOwners');
@@ -230,7 +260,9 @@ export async function collectFromGraph(payload = {}, context = {}) {
     }
   }
 
-  return { ok: true, evidence: deduped, notes, reason: null };
+  const result = { ok: true, evidence: deduped, notes, reason: null };
+  EVIDENCE_CACHE.set(cacheKey, { at: Date.now(), result });
+  return result;
 }
 
 /** Bounded concurrency (≤5) for independent re-checks; order-independent output. */
