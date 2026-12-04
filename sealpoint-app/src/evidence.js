@@ -265,7 +265,7 @@ export async function collectFromGraph(payload = {}, context = {}) {
   return result;
 }
 
-/** Bounded concurrency (≤5) for independent re-checks; order-independent output. */
+/** Bounded concurrency (≤5). T3.1 `Promise.allSettled`; `unknown` never rejects. */
 async function mapLimit(items, limit, worker) {
   const results = new Array(items.length);
   let cursor = 0;
@@ -273,15 +273,42 @@ async function mapLimit(items, limit, worker) {
     while (cursor < items.length) {
       const index = cursor;
       cursor += 1;
-      results[index] = await worker(items[index], index);
+      try {
+        results[index] = await worker(items[index], index);
+      } catch (error) {
+        // Any unexpected rejection becomes `unknown`, never a whole-check
+        // failure and never `unchanged`.
+        const ari = items[index] && items[index].ari;
+        results[index] = { ari, status: 'unknown', reason: error.message || 'check failed' };
+      }
     }
   }
   const size = Math.max(1, Math.min(limit, items.length || 1));
-  await Promise.all(Array.from({ length: size }, () => run()));
-  return results;
+  // T3.1: allSettled; independent checks don't reject the batch.
+  await Promise.allSettled(Array.from({ length: size }, () => run()));
+  return results.filter((row) => row != null);
 }
 
+function withTimeout(ms, promise, onTimeout) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((resolve) => { timer = setTimeout(() => resolve(onTimeout()), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+const OBSERVE_TIMEOUT_MS = 15000; // T3.1 hard deadline ~15s; UI resolver ≤25s
+
 async function observeOne(item) {
+  // T3.1: per-object hard deadline; a slow object is `unknown`, not safe.
+  return withTimeout(
+    OBSERVE_TIMEOUT_MS,
+    observeOneInner(item),
+    () => ({ ari: item && item.ari, status: 'unknown', reason: 'Object check timed out' }),
+  );
+}
+
+async function observeOneInner(item) {
   const check = item.check;
   if (!check || !QUERIES[check.queryKey]) {
     return { ari: item.ari, status: 'unknown', reason: 'No check descriptor was sealed' };

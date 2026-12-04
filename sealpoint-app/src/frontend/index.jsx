@@ -328,8 +328,36 @@ const App = () => {
   );
 };
 
+// desig §3.2: any uncaught error renders a recoverable state, never a blank modal.
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <Stack space="space.200">
+          <SectionMessage appearance="error" title="Something went wrong">
+            <Text>{this.state.error?.message || 'The app could not render.'}</Text>
+          </SectionMessage>
+          <Button onClick={() => { this.setState({ error: null }); }}>Retry</Button>
+        </Stack>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 ForgeReconciler.render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>,
 );

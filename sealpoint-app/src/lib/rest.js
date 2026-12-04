@@ -18,9 +18,16 @@ async function parse(response) {
 }
 
 export async function getConfluencePage(api, pageId) {
-  const response = await api.asUser().requestConfluence(
-    `/wiki/api/v2/pages/${encodeURIComponent(pageId)}?body-format=storage`,
-  );
+  // FR-10/T3.5: a thrown transport/timeout error becomes `unknown`, never a
+  // thrown rejection that could collapse the whole check.
+  let response;
+  try {
+    response = await api.asUser().requestConfluence(
+      `/wiki/api/v2/pages/${encodeURIComponent(pageId)}?body-format=storage`,
+    );
+  } catch (error) {
+    return { status: 'unknown', reason: error.message || 'Confluence request failed' };
+  }
   const parsed = await parse(response);
   if (!parsed.ok) {
     return { status: 'unknown', reason: `Confluence returned ${parsed.status || 'an error'}` };
@@ -40,9 +47,14 @@ export async function getConfluencePage(api, pageId) {
 }
 
 export async function getJiraIssue(api, issueIdOrKey) {
-  const response = await api.asUser().requestJira(
-    `/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}?fields=status,summary,description`,
-  );
+  let response;
+  try {
+    response = await api.asUser().requestJira(
+      `/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}?fields=status,summary,description`,
+    );
+  } catch (error) {
+    return { status: 'unknown', reason: error.message || 'Jira request failed' };
+  }
   const parsed = await parse(response);
   if (!parsed.ok) {
     return { status: 'unknown', reason: `Jira returned ${parsed.status || 'an error'}` };
