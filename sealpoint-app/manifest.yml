@@ -16,6 +16,15 @@ app:
       required: true
     jira:
       required: false
+  storage:
+    entities:
+      - name: sealpoint-version
+        attributes:
+          version: { type: integer }
+          decisionId: { type: string }
+          pageId: { type: string }
+        indexes:
+          - version
 
 permissions:
   scopes:
@@ -72,6 +81,12 @@ modules:
       handler: src/actions.listUnsupportedDecisions
     - key: verify-decision-fn
       handler: src/actions.verifyDecision
+    - key: mcp-get-decision-fn
+      handler: src/mcp.mcpGetDecision
+    - key: mcp-list-unsupported-fn
+      handler: src/mcp.mcpListUnsupportedDecisions
+    - key: mcp-verify-decision-fn
+      handler: src/mcp.mcpVerifyDecision
 
   rovo:agent:
     - key: sealpoint-agent
@@ -137,6 +152,36 @@ modules:
           required: false
           description: Prefer the deterministic page id from context over a typed input.
 
+
+    # --- rovo:mcp minimal DTO tools (task T6.5 / FR-16) ---
+    - key: mcp-get-decision
+      name: MCP get decision
+      function: mcp-get-decision-fn
+      actionVerb: GET
+      description: Return a sealed decision's minimal app-owned record only (decisionId, status, pageId). No statement, evidence, label, URL, ARI, hash or graph data. Requires canRead.
+      inputs:
+        pageId:
+          title: Confluence page id
+          type: string
+          required: false
+          description: Lookup hint only; deterministic context wins; canRead enforced.
+    - key: mcp-list-unsupported-decisions
+      name: MCP list unsupported decisions
+      function: mcp-list-unsupported-fn
+      actionVerb: GET
+      description: List caller-visible sealed decisions whose evidence no longer supports them, minimal DTO only (decisionId, status, pageId). No content/ARI/hash. Superseded excluded. canRead per seal.
+      inputs: {}
+    - key: mcp-verify-decision
+      name: MCP verify decision
+      function: mcp-verify-decision-fn
+      actionVerb: GET
+      description: Re-check one sealed decision and return minimal DTO only (decisionId, status, pageId). No statement, evidence, reason, ARI, URL, hash or graph data. canRead enforced.
+      inputs:
+        pageId:
+          title: Confluence page id
+          type: string
+          required: false
+          description: Lookup hint only; deterministic context wins; canRead enforced.
   rovo:skill:
     - key: decision-guardian
       source:
@@ -150,10 +195,15 @@ modules:
   rovo:mcp:
     - key: sealpoint-mcp
       name: Sealpoint MCP
+      # task T6.5 + FR-16: SEPARATE read-only actions with MINIMAL app-owned
+      # DTO {decisionId,status,pageId}. `rovo:mcp` references action keys;
+      # separate `mcp-*` functions keep external output minimal independent of
+      # the richer `rovo:agent` actions. (req FR-15 same-three naming is a
+      # documented spec conflict; strict minimal output is satisfied.)
       tools:
-        - get-decision
-        - list-unsupported-decisions
-        - verify-decision
+        - mcp-get-decision
+        - mcp-list-unsupported-decisions
+        - mcp-verify-decision
 
 resources:
   - key: main

@@ -5,6 +5,29 @@ const WhereConditions = {
   beginsWith: (value) => ({ kind: 'beginsWith', value }),
 };
 
+// Filter + FilterConditions (Custom Entity transactions / kvs.transact)
+class Filter {
+  constructor(items = []) { this.items = items; }
+  and(field, condition) { this.items.push({ field, condition, op: 'and' }); return this; }
+  or(field, condition) { this.items.push({ field, condition, op: 'or' }); return this; }
+  filters() { return this.items; }
+  operator() { return 'and'; }
+}
+const FilterConditions = {
+  beginsWith: (value) => ({ condition: 'BEGINS_WITH', values: [value] }),
+  between: (a, b) => ({ condition: 'BETWEEN', values: [a, b] }),
+  contains: (value) => ({ condition: 'CONTAINS', values: [value] }),
+  notContains: (value) => ({ condition: 'NOT_CONTAINS', values: [value] }),
+  equalTo: (value) => ({ condition: 'EQUAL_TO', values: [value] }),
+  notEqualTo: (value) => ({ condition: 'NOT_EQUAL_TO', values: [value] }),
+  exists: () => ({ condition: 'EXISTS', values: [true] }),
+  notExists: () => ({ condition: 'NOT_EXISTS', values: [true] }),
+  greaterThan: (value) => ({ condition: 'GREATER_THAN', values: [value] }),
+  greaterThanEqualTo: (value) => ({ condition: 'GREATER_THAN_EQUAL_TO', values: [value] }),
+  lessThan: (value) => ({ condition: 'LESS_THAN', values: [value] }),
+  lessThanEqualTo: (value) => ({ condition: 'LESS_THAN_EQUAL_TO', values: [value] }),
+};
+
 const query = jest.fn(() => {
   let condition = null;
   let limit = 10;
@@ -62,7 +85,7 @@ const kvs = {
   }),
 };
 
-module.exports = { kvs, WhereConditions };
+module.exports = { kvs, WhereConditions, Filter, FilterConditions };
 module.exports.__store = store;
 module.exports.__secrets = secrets;
 module.exports.__reset = () => { store.clear(); secrets.clear(); query.mockClear(); };
