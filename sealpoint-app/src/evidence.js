@@ -170,17 +170,21 @@ export async function collectFromGraph(payload = {}, context = {}) {
   const ownersResult = await collectConnection(QUERIES.owners, { id: pageIdentifier }, 'confluencePageOwners');
   const pagesResult = await collectConnection(QUERIES.linkedPages, { id: pageIdentifier }, 'confluencePageLinkedConfluencePages');
 
-  if (!ownersResult.ok || !pagesResult.ok) {
+  if (!ownersResult.ok) {
     return {
       ok: false,
       evidence: [],
       reason: 'Evidence could not be assembled from Teamwork Graph',
-      notes: [ownersResult.reason, pagesResult.reason].filter(Boolean),
+      notes: [ownersResult.reason].filter(Boolean),
     };
   }
+  // A stale linked-page edge can make TWG return a GraphQL null-node error.
+  // Keep owners authoritative and record a partial-note instead of refusing
+  // the whole assembly; never invent the missing pages.
+  if (!pagesResult.ok) notes.push(`Linked pages unavailable: ${pagesResult.reason}`);
 
   const owners = uniqueBy(ownersResult.edges, (node) => node.id).slice(0, 25);
-  const linkedPages = uniqueBy(pagesResult.edges, (node) => node.id).slice(0, 25);
+  const linkedPages = pagesResult.ok ? uniqueBy(pagesResult.edges, (node) => node.id).slice(0, 25) : [];
   const evidence = [
     ...owners.map((node) => ownerEvidence(node, { id: pageIdentifier })),
     ...linkedPages.map((node) => pageEvidence(node, { id: pageIdentifier })),
