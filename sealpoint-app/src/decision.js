@@ -115,6 +115,7 @@ export async function evaluateRecord(record) {
 }
 
 export async function checkDecision(payload = {}, context = {}) {
+  const startedAt = Date.now();
   const actor = requireActor(context, payload.context);
   const ids = identifiers(payload, context);
   setCorrelation(newCorrelationId());
@@ -125,7 +126,7 @@ export async function checkDecision(payload = {}, context = {}) {
   }
   const observations = await observeEvidence(record.evidence);
   const comparison = compareEvidence(record.evidence, observations);
-  emit({ event: 'check.result', decisionId: record.decisionId, outcome: comparison.status, changed: comparison.changedCount, unknown: comparison.unknownCount, total: comparison.total });
+  emit({ event: 'check.result', decisionId: record.decisionId, outcome: comparison.status, changed: comparison.changedCount, unknown: comparison.unknownCount, total: comparison.total, durationMs: Date.now() - startedAt });
   return {
     ...comparison,
     summary: summaryLine(comparison),
