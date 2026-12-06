@@ -56,7 +56,7 @@ forge variables set --environment production  SEALPOINT_HMAC_SECRET --encrypt --
 
 ## Confluence / Jira scopes
 
-- `read:page:confluence`, `write:page:confluence`, `delete:page:confluence`, `read:space:confluence`. `read:jira-work`, `read:jira-user`, `write:jira-work` ("create and edit issues, post comments, create worklogs, **delete issues**"). `storage:app`. **Org-admin** for graph scopes. Confluence-only. ✓
+- `read:page:confluence`, `write:page:confluence`, `delete:page:confluence`, `read:space:confluence`, `read:content.permission:confluence` (needed by `authorize().canRead()`. `read:jira-work`, `read:jira-user`, `write:jira-work` ("create and edit issues, post comments, create worklogs, **delete issues**"). `storage:app`. **Org-admin** for graph scopes. Confluence-only. ✓
 - **No Bitbucket scope** with site scopes; **no deprecated `read:graph:jira`/`read:graph:confluence`.** ✓
 
 ## UI Kit / bridge

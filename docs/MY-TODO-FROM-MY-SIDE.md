@@ -18,7 +18,7 @@
 ### 2. Atlassian site + admin
 - [ ] Atlassian **Cloud** org. `forge site provision` (one active site, **90 days**). Note URL.
 - [ ] Site has **Jira**, **Confluence at `/wiki`**, **Rovo Chat**. If Rovo is missing, provision a proper **demo** site, not a free developer site.
-- [ ] **ORGANIZATION ADMIN** (not just site admin) to **grant all 17 scopes**. 
+- [ ] **ORGANIZATION ADMIN** (not just site admin) to **grant all 18 scopes**. 
 - [ ] **Confluence only** on install (`app.compatibility.jira.required:false`); don't require Jira.
 - [ ] Wait **~60–120 s** after install/scope change; re-`forge deploy` + `forge install --upgrade` after manifest/scope changes. 
 - [ ] **Create FRESH Confluence content.** Seeded demo data is **not** in Teamwork Graph; **new items appear after ~5 min**. Note a numeric page id + space id.
@@ -37,8 +37,8 @@
 - [ ] **Don't leave it plain `forge variables set …`.** App **fails closed (`NO_SECRET`)** without it. Rotation invalidates `viewerKey` + HMAC. Keep `.env` gitignored; not in logs/KVS. 
 - [ ] `SEALPOINT_HMAC_SECRET` separate per environment. 
 
-### 5. Approve all 17 scopes (org-admin)
-- [ ] `read:page:confluence`, `write:page:confluence`, `delete:page:confluence`, `read:space:confluence`, `storage:app`, `read:jira-work`, `read:jira-user`, `write:jira-work`, `read:graph:page:confluence`, `read:graph:space:confluence`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:graph:user:atlassian`, `read:graph:team:atlassian`, `read:graph:goal:atlassian`, `read:graph:goal-update:atlassian`, `read:graph:pull-request:external`. 
+### 5. Approve all 18 scopes (org-admin)
+- [ ] `read:page:confluence`, `write:page:confluence`, `delete:page:confluence`, `read:space:confluence`, `read:content.permission:confluence`, `storage:app`, `read:jira-work`, `read:jira-user`, `write:jira-work`, `read:graph:page:confluence`, `read:graph:space:confluence`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:graph:user:atlassian`, `read:graph:team:atlassian`, `read:graph:goal:atlassian`, `read:graph:goal-update:atlassian`, `read:graph:pull-request:external`. 
 - [ ] Each justified in `JUDGES.md`. **`write:jira-work` only mutates sample data.** No Bitbucket scope with site scopes. 
 - [ ] **Missing scope returns HTTP 200 + empty (not error) → app reports `unknown`, refuses.** 
 
@@ -120,7 +120,7 @@ Give me when ready (not in chat if sensitive; but I can't run `forge` here):
 - **org-admin Rovo+TWG site URL.** 
 - **`app.id`.** 
 - **`SEALPOINT_HMAC_SECRET`** (encrypted; don't paste; `forge variables set …--encrypt`). 
-- **17 scopes granted + propagation.** 
+- **18 scopes granted + propagation.** 
 - **`forge lint` + `forge deploy` + `forge install` output** (redact secrets!). 
 - **exact errors/resolver logs/screenshots.** 
 

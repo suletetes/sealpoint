@@ -13,7 +13,7 @@ Source-complete + tested (**65/65**, no placeholders). Supply keys/secrets + a l
    forge variables set --environment production  SEALPOINT_HMAC_SECRET --encrypt --read-secret-value
    ```
    (pipe value via stdin or type at prompt; **CLI16 removed positional for `--encrypt`.)
-5. **Approve all 17 scopes** (org-admin); **~60–120 s propagation**; **re-deploy + `forge install --upgrade` after scope change.** `docs/changelog...`; `JUDGES` table.
+5. **Approve all 18 scopes** (org-admin); **~60–120 s propagation**; **re-deploy + `forge install --upgrade` after scope change.** `docs/changelog...`; `JUDGES` table.
 6. **`forge lint`; `forge deploy -e development`; `forge install --demo-site`; `forge tunnel -e development`.**
 
 ## Then run live gates (honest; verify `unknown` never `unchanged`; no invented ids)
