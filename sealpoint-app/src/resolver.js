@@ -25,7 +25,15 @@ function pageIdFrom(payload, context) {
 }
 
 /** Single UI resolver. All writes are explicit, user-initiated actions. */
-export async function main({ payload = {}, context = {} } = {}) {
+export async function main(input = {}) {
+  // Forge runtimes differ: older UI Kit passes { payload, context }, the
+  // current runtime passes { call, context, contextToken } where the invoke
+  // payload is nested under call. Accept both without losing fail-closed data.
+  const payload = input.payload
+    || (input.call && input.call.payload)
+    || (input.call && typeof input.call === 'object' ? input.call : {})
+    || {};
+  const context = input.context || {};
   const action = payload.action;
 
   try {

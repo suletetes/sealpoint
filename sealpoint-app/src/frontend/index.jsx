@@ -264,12 +264,18 @@ const App = () => {
 
       {view === 'unsealed' ? (
         <Stack space="space.100">
+          <Textfield
+            placeholder="What was decided? (max 500 characters)"
+            value={statement || data?.draft?.statement || ''}
+            onChange={(event) => setStatement(event.target.value)}
+            isRequired
+          />
           {!graphReady ? (
             <Text size="small">Evidence is being assembled from Teamwork Graph. The seal button stays disabled until it is ready.</Text>
           ) : null}
           <Button
             appearance="primary"
-            isDisabled={busy || !graphReady}
+            isDisabled={busy || !graphReady || !(statement || data?.draft?.statement || data?.statement)}
             onClick={() => run('seal', { statement: statement || data?.draft?.statement || data?.statement }, { total: evidence.length })}
           >
             Seal decision

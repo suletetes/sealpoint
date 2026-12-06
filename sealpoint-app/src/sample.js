@@ -1,4 +1,4 @@
-import api from '@forge/api';
+import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { requireActor } from './lib/identity';
 import { assertReadable } from './lib/access';
@@ -22,7 +22,7 @@ async function json(response) {
 }
 
 async function createPage(spaceId, title, value) {
-  const response = await api.asUser().requestConfluence('/wiki/api/v2/pages', {
+  const response = await api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -38,7 +38,7 @@ async function createPage(spaceId, title, value) {
 }
 
 async function createIssue(projectKey, accountId, summary) {
-  const response = await api.asUser().requestJira('/rest/api/3/issue', {
+  const response = await api.asUser().requestJira(route`/rest/api/3/issue`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -59,6 +59,39 @@ async function createIssue(projectKey, accountId, summary) {
   if (!result.ok) throw new Error(`Issue creation failed: ${result.status || 'error'}`);
   return { id: String(result.body.id), key: result.body.key };
 }
+
+async function linkFromTriggerPage(pageId, created) {
+  const get = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`, {
+    headers: { Accept: 'application/json' },
+  });
+  const current = await json(get);
+  if (!current.ok) throw new Error(`Page read failed: ${current.status || 'error'}`);
+  const version = current.body.version?.number || 1;
+  const storage = current.body.body?.storage?.value || '';
+  const pageLinks = (created.pages || [])
+    .map((page) => `<p><ac:link><ri:page ri:content-title="${page.title}" /></ac:link></p>`)
+    .join('');
+  const issueLinks = (created.issues || [])
+    .map((issue) => `<p><a href="/browse/${issue.key}">${issue.key}</a></p>`)
+    .join('');
+  const value = `${storage}<h2>Sealpoint sample evidence</h2>${pageLinks}${issueLinks}`;
+  const put = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${pageId}`, {
+    method: 'PUT',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id: String(pageId),
+      status: 'current',
+      title: current.body.title,
+      spaceId: current.body.spaceId,
+      body: { representation: 'storage', value },
+      version: { number: version + 1, message: 'Sealpoint sample links' },
+    }),
+  });
+  const result = await json(put);
+  if (!result.ok) throw new Error(`Page link update failed: ${result.status || 'error'}`);
+  return { pageId, version: version + 1 };
+}
+
 
 export async function loadSample(payload = {}, context = {}) {
   const actor = requireActor(context, payload.context);
@@ -107,6 +140,12 @@ export async function loadSample(payload = {}, context = {}) {
     }
   }
 
+  try {
+    created.triggerLink = await linkFromTriggerPage(pageId, created);
+  } catch (error) {
+    notes.push(error.message);
+  }
+
   await kvs.set(sampleKey(pageId), created);
   return {
     status: 'created',
@@ -129,7 +168,7 @@ export async function removeSample(payload = {}, context = {}) {
   let issues = 0;
   for (const page of record.pages || []) {
     try {
-      const response = await api.asUser().requestConfluence(`/wiki/api/v2/pages/${encodeURIComponent(page.id)}`, { method: 'DELETE' });
+      const response = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${page.id}`, { method: 'DELETE' });
       if (response.status >= 200 && response.status < 300) pages += 1;
     } catch (error) {
       // reported below
@@ -137,7 +176,7 @@ export async function removeSample(payload = {}, context = {}) {
   }
   for (const issue of record.issues || []) {
     try {
-      const response = await api.asUser().requestJira(`/rest/api/3/issue/${encodeURIComponent(issue.id)}`, { method: 'DELETE' });
+      const response = await api.asUser().requestJira(route`/rest/api/3/issue/${issue.id}`, { method: 'DELETE' });
       if (response.status >= 200 && response.status < 300) issues += 1;
     } catch (error) {
       // reported below

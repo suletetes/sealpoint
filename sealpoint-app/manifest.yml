@@ -3,8 +3,7 @@
 # Replace the app id with the UUID returned by `forge create`.
 
 app:
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-YOUR-UUID
-  name: Sealpoint
+  id: ari:cloud:ecosystem::app/98ed8742-4622-4f54-910c-30c63462d71b
   runtime:
     name: nodejs24.x
   rovo:
@@ -32,6 +31,7 @@ permissions:
     - write:page:confluence
     - delete:page:confluence
     - read:space:confluence
+    - read:content.permission:confluence
     - storage:app
     - read:jira-work
     - read:jira-user
@@ -60,33 +60,33 @@ modules:
 
   function:
     - key: sealpoint-resolver
-      handler: src/resolver.main
+      handler: resolver.main
     - key: load-sample
-      handler: src/sample.loadSample
+      handler: sample.loadSample
     - key: remove-sample
-      handler: src/sample.removeSample
+      handler: sample.removeSample
     - key: collect-evidence
-      handler: src/evidence.collectFromGraph
+      handler: evidence.collectFromGraph
     - key: seal-decision
-      handler: src/decision.sealDecision
+      handler: decision.sealDecision
     - key: check-decision
-      handler: src/decision.checkDecision
+      handler: decision.checkDecision
     - key: reconfirm-decision
-      handler: src/decision.reconfirmDecision
+      handler: decision.reconfirmDecision
     - key: simulate-change
-      handler: src/demo.simulateChange
+      handler: demo.simulateChange
     - key: get-decision-fn
-      handler: src/actions.getDecision
+      handler: actions.getDecision
     - key: list-unsupported-fn
-      handler: src/actions.listUnsupportedDecisions
+      handler: actions.listUnsupportedDecisions
     - key: verify-decision-fn
-      handler: src/actions.verifyDecision
+      handler: actions.verifyDecision
     - key: mcp-get-decision-fn
-      handler: src/mcp.mcpGetDecision
+      handler: mcp.mcpGetDecision
     - key: mcp-list-unsupported-fn
-      handler: src/mcp.mcpListUnsupportedDecisions
+      handler: mcp.mcpListUnsupportedDecisions
     - key: mcp-verify-decision-fn
-      handler: src/mcp.mcpVerifyDecision
+      handler: mcp.mcpVerifyDecision
 
   rovo:agent:
     - key: sealpoint-agent
