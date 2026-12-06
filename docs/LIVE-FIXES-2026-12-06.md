@@ -76,6 +76,17 @@ Status: `forge lint` clean, `npm test` 68/68, `forge deploy -e development` succ
 - T8 p95, timed install ≤120 s by an independent admin, soak (30 invocations),
   token rotation (the token pasted in chat must be revoked and replaced).
 
+## Scope-toggle attempt 2026-12-06 (inconclusive)
+
+Removing `read:graph:issue:jira` from the manifest, deploying with a major-version
+approval, and running `forge install --upgrade` did **not** revoke the already
+granted scope: Check still returned `supported` for all three objects. The
+installation keeps prior grants until an admin re-consents, so this could not
+prove the `unknown` path live. The scope was restored and the app re-deployed
+immediately. The `unknown`-on-graph-failure behaviour remains covered by unit
+tests (`tests/failure.test.js`, `tests/regression.test.js`) and by the
+`NullValueInNonNullableField` partial-note path observed live.
+
 ## Measured 2026-12-06
 
 - **T8.1 p95 (server-side)**: 5 checks on a 3-object seal gave
