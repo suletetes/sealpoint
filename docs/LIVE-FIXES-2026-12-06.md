@@ -37,6 +37,21 @@ Status: `forge lint` clean, `npm test` 68/68, `forge deploy -e development` succ
   (`atlassian-user` with accountId via ARI).
 - Seal succeeds; Check returns `supported` / "All sealed evidence is unchanged."
 
+## Additional live findings (2026-12-06)
+
+- Sample page links now render (`ri:page`); Confluence-page evidence appears
+  (`confluence-page` with `status`, `lastUpdatedAt`, `restVersion`).
+- Jira issue links must use the Confluence `jira` macro
+  (`<ac:structured-macro ac:name="jira"><ac:parameter ac:name="key">…</ac:parameter></ac:structured-macro>`);
+  plain `<a href="/browse/…">` links are stripped by storage format.
+- The demo site has no `PAY` project. Default sample project is now `ENGS`,
+  which has an `issuetype` named `Bug`.
+- Browser POST to `/rest/api/3/issue` succeeds (201), but Forge `asUser()`
+  returned **403** until Jira scopes are granted. A Confluence-only install
+  does **not** grant `write:jira-work`; run
+  `forge install -p Jira -s <site> -e development` for the sample helper
+  (still `app.compatibility.jira.required: false`).
+
 ## Pending live verification
 
 - Re-run sample cycle with the `route` fixes; confirm page links, typed Jira and
