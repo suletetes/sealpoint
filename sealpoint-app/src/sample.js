@@ -57,24 +57,27 @@ async function createIssue(projectKey, accountId, summary) {
   });
   const result = await json(response);
   if (!result.ok) throw new Error(`Issue creation failed: ${result.status || 'error'}`);
-  return { id: String(result.body.id), key: result.body.key };
+  return { id: String(result.body?.id), key: result.body?.key };
 }
 
-async function linkFromTriggerPage(pageId, created) {
+const SAMPLE_BLOCK = '<h2>Sealpoint sample evidence</h2>';
+
+function stripSampleBlock(value) {
+  const text = String(value || '');
+  const index = text.indexOf(SAMPLE_BLOCK);
+  return index < 0 ? text : text.slice(0, index);
+}
+
+async function writeTriggerPage(pageId, build) {
   const get = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`, {
     headers: { Accept: 'application/json' },
   });
   const current = await json(get);
   if (!current.ok) throw new Error(`Page read failed: ${current.status || 'error'}`);
+  const original = current.body.body?.storage?.value || '';
+  const value = build(stripSampleBlock(original));
   const version = current.body.version?.number || 1;
-  const storage = current.body.body?.storage?.value || '';
-  const pageLinks = (created.pages || [])
-    .map((page) => `<p><ac:link><ri:page ri:content-title="${page.title}" /></ac:link></p>`)
-    .join('');
-  const issueLinks = (created.issues || [])
-    .map((issue) => `<p><a href="/browse/${issue.key}">${issue.key}</a></p>`)
-    .join('');
-  const value = `${storage}<h2>Sealpoint sample evidence</h2>${pageLinks}${issueLinks}`;
+  if (value === original) return { pageId, version, changed: false };
   const put = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${pageId}`, {
     method: 'PUT',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -89,7 +92,21 @@ async function linkFromTriggerPage(pageId, created) {
   });
   const result = await json(put);
   if (!result.ok) throw new Error(`Page link update failed: ${result.status || 'error'}`);
-  return { pageId, version: version + 1 };
+  return { pageId, version: version + 1, changed: true };
+}
+
+async function linkFromTriggerPage(pageId, created) {
+  const pageLinks = (created.pages || [])
+    .map((page) => `<p><ac:link><ri:page ri:content-title="${page.title}" /></ac:link></p>`)
+    .join('');
+  const issueLinks = (created.issues || [])
+    .map((issue) => `<p><ac:structured-macro ac:name="jira"><ac:parameter ac:name="key">${issue.key}</ac:parameter></ac:structured-macro></p>`)
+    .join('');
+  return writeTriggerPage(pageId, (storage) => `${storage}${SAMPLE_BLOCK}${pageLinks}${issueLinks}`);
+}
+
+async function clearTriggerPage(pageId) {
+  return writeTriggerPage(pageId, (storage) => storage);
 }
 
 
@@ -97,7 +114,7 @@ export async function loadSample(payload = {}, context = {}) {
   const actor = requireActor(context, payload.context);
   const pageId = String(payload.pageId || context.extension?.content?.id || '').trim();
   const spaceId = String(payload.spaceId || context.extension?.space?.id || '').trim();
-  const projectKey = String(payload.projectKey || context.extension?.space?.key || 'PAY').trim();
+  const projectKey = String(payload.projectKey || 'ENGS').trim();
   const cloudId = String(payload.cloudId || context.cloudId || '').trim();
   await assertReadable(pageId);
   if (!spaceId) return { status: 'refused', reason: 'A Confluence space id is required for sample creation.' };
@@ -181,6 +198,11 @@ export async function removeSample(payload = {}, context = {}) {
     } catch (error) {
       // reported below
     }
+  }
+  try {
+    await clearTriggerPage(pageId);
+  } catch (error) {
+    // reported below
   }
   await kvs.delete(sampleKey(pageId));
   return {
