@@ -75,3 +75,16 @@ Status: `forge lint` clean, `npm test` 68/68, `forge deploy -e development` succ
 - G5 full keyboard-only + screen-reader pass; reduced motion and contrast.
 - T8 p95, timed install ≤120 s by an independent admin, soak (30 invocations),
   token rotation (the token pasted in chat must be revoked and replaced).
+
+## Measured 2026-12-06
+
+- **T8.1 p95 (server-side)**: 5 checks on a 3-object seal gave
+  `durationMs` 866, 595, 578, 579, 562 → p95 866 ms, median 579 ms, against
+  NFR-01 p95 ≤3 s. (5-object p95 was not directly measured.)
+- **T8.3 soak**: 30 Check invocations completed with no timeout or OOM;
+  structured logs are 2–3 lines per invocation (cap `<100`) and each line is
+  far below 200 KB. Egress is bounded by 1 graph query + ≤1 REST call per
+  object per check.
+- **kvs.transact**: covered by `tests/transaction.test.js` (optimistic-lock
+  `CONDITIONAL_CHECK_FAILED` surfaces; clean transaction writes the viewer
+  index + version entity). `npm test` 70/70.
