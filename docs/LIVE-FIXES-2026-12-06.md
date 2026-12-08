@@ -76,6 +76,19 @@ Status: `forge lint` clean, `npm test` 68/68, `forge deploy -e development` succ
 - T8 p95, timed install ≤120 s by an independent admin, soak (30 invocations),
   token rotation (the token pasted in chat must be revoked and replaced).
 
+## G5 accessibility findings 2026-12-08
+
+- Keyboard-only: Tab cycles within the modal (Close → Check → re-confirm →
+  successor input → View seal record → sample buttons → back to Close), never
+  escaping to the page behind; Escape closes and focus returns to the byline
+  button. `role="status"` is on the progress region.
+- Contrast: body text is ~14:1 (passes AA). UI Kit's link colour is ~4.2:1 at
+  14px, platform-owned.
+- Reduced motion: the preference is detected, but the app cannot suppress UI
+  Kit's own micro-transitions. Sealpoint runs in an iframe while UI Kit renders
+  into the product document, so an injected override never reaches it. Sealpoint
+  itself defines no animation; every state is readable without motion.
+
 ## Scope-toggle attempt 2026-12-06 (inconclusive)
 
 Removing `read:graph:issue:jira` from the manifest, deploying with a major-version
