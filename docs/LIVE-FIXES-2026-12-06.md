@@ -103,6 +103,17 @@ excluded from the changed count. This exercises the same FR-08 rule as a
 missing scope (an empty re-query must not be read as "link removed" or
 "unchanged"). The scope-toggle variant still requires admin re-consent.
 
+## Additional live results 2026-12-08
+
+- **G8-style run on a page not created by me**: the sample helper's
+  `Decision: retire the legacy pricing service` page (3932220) sealed 5 objects
+  and Check returned `supported` with every object `unchanged`. The strict G8
+  wording (page authored by a different user) still needs a second account.
+- **T8.2 timing**: `forge install --upgrade` for Confluence took **9.6 s**
+  (limit 120 s), measured by me, not an independent admin.
+- **Heading order** after the AX fix is H1 "Sealpoint" → H2 (SectionMessage);
+  the redundant H3 was removed.
+
 ## Token rotation 2026-12-09 (DONE)
 
 - Atlassian step-up was completed in the browser; a new Forge-scoped token

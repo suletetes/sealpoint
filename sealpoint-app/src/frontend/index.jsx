@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, Heading, Inline, Link, Lozenge,
+  Box, Button, DynamicTable, Inline, Link, Lozenge,
   SectionMessage, Spinner, Stack, Text, Textfield, useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
@@ -196,7 +196,7 @@ const App = () => {
         await refresh();
         return;
       }
-      if (response.status === 'changed' || response.status === 'partial') {
+      if (response.status === 'changed') {
         setResult({ status: 'information', reason: response.message });
         return;
       }
@@ -225,7 +225,6 @@ const App = () => {
   return (
     <Stack space="space.200">
       <Inline space="space.100" alignBlock="center">
-        <Heading size="medium">Sealpoint</Heading>
         <Lozenge appearance={statusAppearance(headerStatus)}>{headerStatus}</Lozenge>
       </Inline>
 
@@ -251,7 +250,9 @@ const App = () => {
         <Stack space="space.100">
           <Text>No decision has been recorded on this page.</Text>
           <Textfield
-            placeholder="What was decided? (max 500 characters)"
+            name="statement"
+            label="What was decided?"
+            placeholder="Max 500 characters"
             value={statement}
             onChange={(event) => setStatement(event.target.value)}
             isRequired
@@ -265,7 +266,9 @@ const App = () => {
       {view === 'unsealed' ? (
         <Stack space="space.100">
           <Textfield
-            placeholder="What was decided? (max 500 characters)"
+            name="statement"
+            label="What was decided?"
+            placeholder="Max 500 characters"
             value={statement || data?.draft?.statement || ''}
             onChange={(event) => setStatement(event.target.value)}
             isRequired
@@ -289,7 +292,8 @@ const App = () => {
           <Button appearance="primary" isDisabled={busy} onClick={() => run('check', {}, { total: data?.evidenceCount })}>Check decision</Button>
           <Button isDisabled={busy} onClick={() => run('reconfirm')}>Record re-confirmation</Button>
           <Textfield
-            placeholder="Successor decision id"
+            name="successor"
+            label="Successor decision id"
             value={successor}
             onChange={(event) => setSuccessor(event.target.value)}
           />
