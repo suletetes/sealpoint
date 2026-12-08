@@ -89,6 +89,15 @@ Status: `forge lint` clean, `npm test` 68/68, `forge deploy -e development` succ
   into the product document, so an injected override never reaches it. Sealpoint
   itself defines no animation; every state is readable without motion.
 
+## Token rotation 2026-12-09 (DONE)
+
+- Atlassian step-up was completed in the browser; a new Forge-scoped token
+  (`FORGE_ROTATED_2026-12-08`, 16 Forge scopes, expires 2027-12-08) replaced the
+  exposed `API_TOKEN`, which was revoked.
+- The new token lives only in the gitignored `.env` and was never printed. The
+  CLI stored session was logged out, so Forge commands need `FORGE_EMAIL` +
+  `FORGE_API_TOKEN` from `.env` (or a fresh `forge login`) in each shell.
+
 ## Scope-toggle attempt 2026-12-06 (inconclusive)
 
 Removing `read:graph:issue:jira` from the manifest, deploying with a major-version
