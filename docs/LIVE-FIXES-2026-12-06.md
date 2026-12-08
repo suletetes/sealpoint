@@ -78,6 +78,11 @@ Status: `forge lint` clean, `npm test` 68/68, `forge deploy -e development` succ
 
 ## G5 accessibility findings 2026-12-08
 
+- AX audit of the live modal: `role="dialog"`, `aria-modal="true"`,
+  `aria-labelledby` present; all buttons have accessible names; the evidence
+  table has header cells; no unnamed controls.
+- Fixed after the audit: removed a redundant inner `Heading` (H1 → H3 → H2
+  order), and gave both text fields explicit `label` + `name`.
 - Keyboard-only: Tab cycles within the modal (Close → Check → re-confirm →
   successor input → View seal record → sample buttons → back to Close), never
   escaping to the page behind; Escape closes and focus returns to the byline
@@ -88,6 +93,15 @@ Status: `forge lint` clean, `npm test` 68/68, `forge deploy -e development` succ
   Kit's own micro-transitions. Sealpoint runs in an iframe while UI Kit renders
   into the product document, so an injected override never reaches it. Sealpoint
   itself defines no animation; every state is readable without motion.
+
+## `unknown` verified live 2026-12-08
+
+Deleted one sealed sample Jira issue (`ENGS-34`), then ran Check on the 5-object
+seal. Server log: `outcome: partial, changed: 0, unknown: 1, total: 5` (699 ms).
+The deleted object was reported `unknown`, never `unchanged`, and `unknown` was
+excluded from the changed count. This exercises the same FR-08 rule as a
+missing scope (an empty re-query must not be read as "link removed" or
+"unchanged"). The scope-toggle variant still requires admin re-consent.
 
 ## Token rotation 2026-12-09 (DONE)
 
