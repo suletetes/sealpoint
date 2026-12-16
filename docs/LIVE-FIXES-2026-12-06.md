@@ -114,6 +114,15 @@ missing scope (an empty re-query must not be read as "link removed" or
 - **Heading order** after the AX fix is H1 "Sealpoint" → H2 (SectionMessage);
   the redundant H3 was removed.
 
+## Rovo agent verified live 2026-12-16
+
+In Rovo Chat on `one-atlas-mmdg.atlassian.net`, @mentioning **Decision
+Integrity Checker** (the `rovo:agent` module) returned "No unsupported
+decisions found." The agent is reachable and its actions run. The generic Rovo
+agent also answered a TWG-backed question about the pricing decision, but only
+the @mention routes to Sealpoint's own agent. External `rovo:mcp` clients still
+need admin enablement under Connected apps.
+
 ## Token rotation 2026-12-09 (DONE)
 
 - Atlassian step-up was completed in the browser; a new Forge-scoped token
