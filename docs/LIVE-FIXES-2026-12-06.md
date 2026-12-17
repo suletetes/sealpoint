@@ -118,10 +118,17 @@ missing scope (an empty re-query must not be read as "link removed" or
 
 In Rovo Chat on `one-atlas-mmdg.atlassian.net`, @mentioning **Decision
 Integrity Checker** (the `rovo:agent` module) returned "No unsupported
-decisions found." The agent is reachable and its actions run. The generic Rovo
-agent also answered a TWG-backed question about the pricing decision, but only
-the @mention routes to Sealpoint's own agent. External `rovo:mcp` clients still
-need admin enablement under Connected apps.
+decisions found." The agent is reachable and its actions run.
+
+## Rovo Studio tools verified live 2026-12-17
+
+Rovo Studio (`studio.atlassian.com`) → Tools lists a **Sealpoint** category
+with all six tools from the manifest: Get decision, List unsupported
+decisions, Verify decision, MCP get decision, MCP list unsupported decisions,
+MCP verify decision (all "(development)"). The `rovo:mcp` tool surface is
+registered and discoverable. Tool execution was exercised through the agent;
+external MCP clients still need an admin to enable connections and complete
+OAuth consent.
 
 ## Token rotation 2026-12-09 (DONE)
 
