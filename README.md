@@ -87,7 +87,7 @@ The submission diagram set goes one level deeper on the same system: how evidenc
 |---|---|
 | `sealpoint-app/` | Deployable Forge application source |
 | `sealpoint-app/manifest.yml` | App manifest with modules, scopes and resources |
-| `sealpoint-app/src/frontend/index.jsx` | Native UI Kit modal with every documented state |
+| `sealpoint-app/src/frontend/index.jsx` | Native UI Kit modal: loading, empty, unsealed, sealed views with result banners |
 | `sealpoint-app/src/resolver.js` | UI action dispatcher |
 | `sealpoint-app/src/evidence.js` | Curated query chain and same user re observation |
 | `sealpoint-app/src/decision.js` | Seal, check, re confirmation and supersession |
@@ -141,7 +141,7 @@ forge variables set --environment production  SEALPOINT_HMAC_SECRET "<random-sec
 
 Replace `app.id` in `sealpoint-app/manifest.yml` with the UUID returned by `forge create`. No other code change is required.
 
-The app declares Confluence scopes, Jira read scope, Forge KVS scope and object level Teamwork Graph scopes. The full scope list, with a one line justification for each, is kept in the local judge guide and is not published here.
+The app declares Confluence scopes (including page create, edit and delete for the sample helper), Jira read and write scopes for sample evidence, Forge KVS scope and object level Teamwork Graph scopes. The full scope list, with a one line justification for each, is kept in the local judge guide and is not published here.
 
 ## Deploy and install
 
@@ -185,7 +185,7 @@ Forge KVS is tenant scoped but not user scoped. The canonical seal is stored wit
 
 MCP tools return a minimal DTO containing decision id, page id, status, version, timestamp, summary and per object status lines. They do not return raw graph nodes, ARIs, source URLs, hashes or decision text.
 
-Logs carry a random correlation id, object ARI, outcome and duration. They contain no account identifiers, names, emails or user generated content. All digests are keyed HMAC values, never bare hashes of user content.
+Logs carry a random correlation id, a decision id, outcome, counters and duration. They contain no account identifiers, names, emails or user generated content. All digests are keyed HMAC values, never bare hashes of user content.
 
 ## Testing
 
