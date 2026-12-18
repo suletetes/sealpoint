@@ -1,0 +1,20 @@
+Sealpoint Privacy Policy
+=======================
+
+Sealpoint is a Confluence app built on Atlassian Forge.
+
+Data Sealpoint stores
+- Decision statements you record, and the sealed evidence metadata behind them (object labels, types, statuses, ARIs, and keyed hashes).
+- Per-user HMAC viewer keys and a per-actor seal index.
+- All of it is stored in Atlassian Forge key-value storage (KVS) on your Atlassian site.
+
+What Sealpoint does not do
+- It does not send your content to third-party servers.
+- It does not use advertising or third-party analytics trackers.
+- Its logs exclude names, account IDs, URLs and query text.
+
+Retention
+Data lives in Forge storage for your Atlassian site and is retained per Atlassian's Forge data policies. Removing the app removes its storage according to those policies. Seal records are intentionally immutable while installed (that is the product's purpose).
+
+Contact
+sulea841@gmail.com

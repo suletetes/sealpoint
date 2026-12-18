@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="700" viewBox="0 0 880 700" role="img" aria-labelledby="title desc">
+  <title id="title">Sealpoint architecture</title>
+  <desc id="desc">Confluence byline panel invokes a Forge resolver, which reads Teamwork Graph, Confluence REST and Jira REST, assembles typed evidence, seals it with HMAC-SHA256 and stores it in Forge KVS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#44546F"/>
+    </marker>
+    <style>
+      .box { rx: 6; }
+      .t { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; fill: #172B4D; }
+      .title { font-size: 14px; font-weight: 600; }
+      .sub { font-size: 11.5px; fill: #44546F; }
+      .h1 { font-size: 22px; font-weight: 700; }
+      .note { font-size: 11.5px; fill: #626F86; }
+      .edge { stroke: #44546F; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="880" height="700" fill="#FFFFFF"/>
+  <text class="t h1" x="40" y="42">Sealpoint architecture</text>
+  <text class="t note" x="40" y="62">Decision integrity for Confluence · Forge app ari:cloud:ecosystem::app/98ed8742-4622-4f54-910c-30c63462d71b</text>
+
+  <!-- Confluence page -->
+  <rect class="box" x="270" y="86" width="340" height="56" fill="#DEEBFF" stroke="#0052CC"/>
+  <text class="t title" x="440" y="109" text-anchor="middle">Confluence page</text>
+  <text class="t sub" x="440" y="127" text-anchor="middle">byline module · confluence:contentBylineItem</text>
+
+  <!-- Panel -->
+  <rect class="box" x="270" y="166" width="340" height="56" fill="#E9F2FF" stroke="#0052CC"/>
+  <text class="t title" x="440" y="189" text-anchor="middle">Sealpoint panel</text>
+  <text class="t sub" x="440" y="207" text-anchor="middle">React · @forge/react UI Kit · invoke resolver</text>
+
+  <!-- Resolver -->
+  <rect class="box" x="270" y="246" width="340" height="56" fill="#F1F2F4" stroke="#6B778C"/>
+  <text class="t title" x="440" y="269" text-anchor="middle">Forge resolver function</text>
+  <text class="t sub" x="440" y="287" text-anchor="middle">server-side · fail-closed page check</text>
+
+  <!-- Branches -->
+  <rect class="box" x="40" y="336" width="240" height="64" fill="#E3FCEF" stroke="#00875A"/>
+  <text class="t title" x="160" y="359" text-anchor="middle">Teamwork Graph</text>
+  <text class="t sub" x="160" y="376" text-anchor="middle">api.asUser() curated queries</text>
+  <text class="t sub" x="160" y="391" text-anchor="middle">owners · pages · work · goals · PRs</text>
+
+  <rect class="box" x="320" y="336" width="240" height="64" fill="#DEEBFF" stroke="#0052CC"/>
+  <text class="t title" x="440" y="359" text-anchor="middle">Confluence REST v2</text>
+  <text class="t sub" x="440" y="376" text-anchor="middle">page version + status</text>
+  <text class="t sub" x="440" y="391" text-anchor="middle">authorize().onConfluenceContent().canRead()</text>
+
+  <rect class="box" x="600" y="336" width="240" height="64" fill="#FFEBE6" stroke="#DE350B"/>
+  <text class="t title" x="720" y="359" text-anchor="middle">Jira REST v3</text>
+  <text class="t sub" x="720" y="376" text-anchor="middle">issue status · summary</text>
+  <text class="t sub" x="720" y="391" text-anchor="middle">description (canonical ADF)</text>
+
+  <!-- Evidence assembler -->
+  <rect class="box" x="300" y="440" width="280" height="56" fill="#EAE6FF" stroke="#5243AA"/>
+  <text class="t title" x="440" y="463" text-anchor="middle">Evidence assembler</text>
+  <text class="t sub" x="440" y="481" text-anchor="middle">typed objects, ARIs · union ≤ 25 (refuse, never truncate)</text>
+
+  <!-- Seal -->
+  <rect class="box" x="300" y="520" width="280" height="56" fill="#FFFAE6" stroke="#FF8B00"/>
+  <text class="t title" x="440" y="543" text-anchor="middle">Seal</text>
+  <text class="t sub" x="440" y="561" text-anchor="middle">canonicalise → HMAC-SHA256</text>
+
+  <!-- KVS -->
+  <rect class="box" x="270" y="600" width="340" height="56" fill="#E2E3E5" stroke="#6B778C"/>
+  <text class="t title" x="440" y="623" text-anchor="middle">Forge KVS</text>
+  <text class="t sub" x="440" y="641" text-anchor="middle">secret seal · viewer index · version entity (kvs.transact)</text>
+
+  <!-- Edges -->
+  <path class="edge" d="M 440 142 L 440 164"/>
+  <path class="edge" d="M 440 222 L 440 244"/>
+  <path class="edge" d="M 440 302 L 440 318 L 160 318 L 160 334"/>
+  <path class="edge" d="M 440 302 L 440 334"/>
+  <path class="edge" d="M 440 302 L 440 318 L 720 318 L 720 334"/>
+  <path class="edge" d="M 160 400 L 160 418 L 440 418 L 440 438"/>
+  <path class="edge" d="M 440 400 L 440 438"/>
+  <path class="edge" d="M 720 400 L 720 418 L 440 418"/>
+  <path class="edge" d="M 440 496 L 440 518"/>
+  <path class="edge" d="M 440 576 L 440 598"/>
+
+  <text class="t note" x="40" y="682">Check re-issues the identical query as the same user. Missing scope or deleted object → unknown, never unchanged.</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">One evaluation, three surfaces</title>
+  <desc id="desc">One core evaluation exposed through three surfaces: the Confluence byline panel, the Rovo agent and skill, and rovo:mcp tools that return only a minimal DTO of decisionId, status and pageId.</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0052CC"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00875A"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#FF8B00"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DE350B"/></marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6B778C"/></marker>
+  </defs>
+  <rect width="1280" height="640" fill="#FFFFFF"/>
+  <text x="48" y="44" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#0B1B2B" font-weight="700">One evaluation, three surfaces</text>
+  <text x="48" y="68" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#44546F">Sealpoint · the same resolver and tri-state result behind the Confluence byline, Rovo and rovo:mcp</text>
+  <rect x="50" y="150" width="270" height="80" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="177" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Confluence byline</text>
+<text x="66" y="196" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">UI Kit confluence:contentBylineItem</text>
+<text x="66" y="211.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">React panel · opens as modal</text>
+  <rect x="50" y="270" width="270" height="80" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="297" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Rovo agent + skill</text>
+<text x="66" y="316" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">“Decision Integrity Checker”</text>
+<text x="66" y="331.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">reusable skill instructions</text>
+  <rect x="50" y="390" width="270" height="80" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="417" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">rovo:mcp tools</text>
+<text x="66" y="436" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">mcp-get-decision · mcp-list-unsupported</text>
+<text x="66" y="451.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">mcp-verify-decision</text>
+  <rect x="450" y="236" width="300" height="130" rx="8" fill="#0B1B2B" stroke="#0B1B2B" stroke-width="1.5"/>
+<text x="466" y="263" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#FFFFFF" font-weight="600">Sealpoint evaluation core</text>
+<text x="466" y="282" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#C9D4E3">Forge resolver · fail-closed gate</text>
+<text x="466" y="297.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#C9D4E3">tri-state: unchanged / changed / unknown</text>
+<text x="466" y="313" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#C9D4E3">same rules on every surface</text>
+  <rect x="880" y="150" width="340" height="80" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="896" y="177" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Full panel</text>
+<text x="896" y="196" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">evidence rows · named fields</text>
+<text x="896" y="211.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">old → new · seal status</text>
+  <rect x="880" y="270" width="340" height="80" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="896" y="297" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Rovo answer</text>
+<text x="896" y="316" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">which decisions are no longer supported?</text>
+<text x="896" y="331.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">grounded in the app's actions</text>
+  <rect x="880" y="390" width="340" height="80" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="896" y="417" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Minimal DTO</text>
+<text x="896" y="436" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">{ decisionId, status, pageId }</text>
+<text x="896" y="451.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">an answer, not the raw graph</text>
+  <text x="880" y="382" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" fill="#626F86" letter-spacing="1.4">MCP BOUNDARY</text>
+  <rect x="450" y="430" width="300" height="76" rx="8" fill="#FFFAE6" stroke="#FF8B00" stroke-width="1.5"/>
+<text x="466" y="457" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Forge KVS</text>
+<text x="466" y="476" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">seal secret · viewer index</text>
+<text x="466" y="491.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">sealpoint-version entity</text>
+  <path d="M 320 190 L 385 190 L 385 270 L 450 270" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 320 310 L 450 310" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 320 430 L 385 430 L 385 352 L 450 352" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 750 270 L 815 270 L 815 190 L 880 190" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 750 310 L 880 310" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 750 352 L 815 352 L 815 431 L 880 431" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 600 430 L 600 366" fill="none" stroke="#FF8B00" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <path d="M 48 588 L 74 588" stroke="#0052CC" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+<text x="82" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Request / read</text>
+<path d="M 196.7 588 L 222.7 588" stroke="#FF8B00" stroke-width="1.8" fill="none" marker-end="url(#arrow-amber)"/>
+<text x="230.7" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Seal / persist</text>
+  <text x="48" y="616" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#626F86">MCP returns an answer, not the raw graph · no statement, evidence URL, ARI, hash, sealed state or account ID crosses the boundary</text>
+</svg>

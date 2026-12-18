@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Security model</title>
+  <desc id="desc">Identity is server-injected and the canRead gate fails closed before any read or write; evidence is sealed with HMAC-SHA256 and written to Forge KVS under an optimistic lock. Logs are PII-free, the install is Confluence-only with 18 scopes, and the MCP boundary returns only a minimal DTO.</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0052CC"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00875A"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#FF8B00"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DE350B"/></marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6B778C"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="#FFFFFF"/>
+  <text x="48" y="44" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#0B1B2B" font-weight="700">Security model</text>
+  <text x="48" y="68" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#44546F">Sealpoint · fail closed by default · server-injected identity · least data in, least data out</text>
+  <rect x="50" y="130" width="230" height="70" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="157" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Invocation</text>
+<text x="66" y="176" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">byline panel · Rovo · MCP</text>
+  <rect x="50" y="240" width="230" height="80" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="267" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Server-injected identity</text>
+<text x="66" y="286" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">context.principal.accountId</text>
+<text x="66" y="301.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">never from payload or LLM</text>
+  <rect x="50" y="360" width="230" height="80" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="387" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">canRead gate</text>
+<text x="66" y="406" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">authorize().onConfluenceContent()</text>
+<text x="66" y="421.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">.canRead() · pageId from context</text>
+  <rect x="50" y="490" width="230" height="80" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="66" y="517" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Reads as the user</text>
+<text x="66" y="536" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">Teamwork Graph · Confluence v2</text>
+<text x="66" y="551.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">Jira v3 · api.asUser()</text>
+  <rect x="340" y="360" width="200" height="80" rx="8" fill="#FFEBE6" stroke="#DE350B" stroke-width="1.5"/>
+<text x="356" y="387" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Refuse</text>
+<text x="356" y="406" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">no read · no write</text>
+<text x="356" y="421.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">no seal</text>
+  <rect x="340" y="490" width="200" height="80" rx="8" fill="#FFFAE6" stroke="#FF8B00" stroke-width="1.5"/>
+<text x="356" y="517" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">HMAC-SHA256 seal</text>
+<text x="356" y="536" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">canonical record</text>
+<text x="356" y="551.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">per-env secret · ≥ 16 chars</text>
+  <rect x="590" y="490" width="220" height="80" rx="8" fill="#FFFAE6" stroke="#FF8B00" stroke-width="1.5"/>
+<text x="606" y="517" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">KVS write</text>
+<text x="606" y="536" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">setSecret, then transact</text>
+<text x="606" y="551.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">optimistic lock on version</text>
+  <text x="900" y="118" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" fill="#626F86" letter-spacing="1.4">ENFORCED INVARIANTS</text>
+  <rect x="900" y="130" width="330" height="84" rx="8" fill="#FBFCFD" stroke="#C1C7D0" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="916" y="150" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.5" fill="#626F86" letter-spacing="1.4">INVARIANT</text>
+<text x="916" y="170" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0B1B2B" font-weight="600">PII-free logs</text>
+<text x="916" y="188" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">allow-list drops account IDs,</text>
+<text x="916" y="203" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">viewer keys, URLs, query text</text>
+  <rect x="900" y="240" width="330" height="84" rx="8" fill="#FBFCFD" stroke="#C1C7D0" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="916" y="260" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.5" fill="#626F86" letter-spacing="1.4">INVARIANT</text>
+<text x="916" y="280" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0B1B2B" font-weight="600">Install boundary</text>
+<text x="916" y="298" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">18 scopes · Confluence-only install</text>
+<text x="916" y="313" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">canRead needs read:content.permission</text>
+  <rect x="900" y="360" width="330" height="84" rx="8" fill="#FBFCFD" stroke="#C1C7D0" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="916" y="380" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.5" fill="#626F86" letter-spacing="1.4">INVARIANT</text>
+<text x="916" y="400" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0B1B2B" font-weight="600">MCP boundary</text>
+<text x="916" y="418" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">only decisionId, status, pageId</text>
+<text x="916" y="433" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">no ARI · hash · sealed state · account ID</text>
+  <rect x="900" y="490" width="330" height="84" rx="8" fill="#FBFCFD" stroke="#C1C7D0" stroke-width="1.3" stroke-dasharray="7 5"/>
+<text x="916" y="510" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.5" fill="#626F86" letter-spacing="1.4">INVARIANT</text>
+<text x="916" y="530" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0B1B2B" font-weight="600">Optimistic lock</text>
+<text x="916" y="548" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">a concurrent writer aborts with</text>
+<text x="916" y="563" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">CONDITIONAL_CHECK_FAILED</text>
+  <path d="M 165 200 L 165 240" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 165 320 L 165 360" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 280 400 L 340 400" fill="none" stroke="#DE350B" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow-red)"/>
+  <text x="310" y="388" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F" text-anchor="middle">deny</text>
+  <path d="M 165 440 L 165 490" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <text x="173" y="472" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">allow</text>
+  <path d="M 280 530 L 340 530" fill="none" stroke="#FF8B00" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <path d="M 540 530 L 590 530" fill="none" stroke="#FF8B00" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <path d="M 48 668 L 74 668" stroke="#0052CC" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+<text x="82" y="672" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Request / read</text>
+<path d="M 196.7 668 L 222.7 668" stroke="#FF8B00" stroke-width="1.8" fill="none" marker-end="url(#arrow-amber)"/>
+<text x="230.7" y="672" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Seal / persist</text>
+<path d="M 345.4 668 L 371.4 668" stroke="#DE350B" stroke-width="1.8" fill="none" marker-end="url(#arrow-red)"/>
+<text x="379.4" y="672" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Refuse / changed</text>
+  <text x="48" y="696" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#626F86">pageId and actor come from the product context · if access cannot be proven, nothing is read or written</text>
+</svg>
