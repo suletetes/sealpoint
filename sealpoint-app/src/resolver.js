@@ -37,7 +37,7 @@ export async function main(input = {}) {
   const action = payload.action;
 
   try {
-    const actor = requireActor(context, payload.context);
+    const actor = requireActor(context);
     const pageId = pageIdFrom(payload, context);
     // FR-17: fail closed. The page-read check result is authoritative; a
     // non-numeric or unreadable page id is refused before any read or write.

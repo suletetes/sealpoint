@@ -10,7 +10,7 @@ import { reopenJiraIssue, editConfluencePage } from './lib/rest';
  * restricted to a page that has an active sample record.
  */
 export async function simulateChange(payload = {}, context = {}) {
-  requireActor(context, payload.context);
+  requireActor(context);
   const pageId = String(payload.pageId || context.extension?.content?.id || '').trim();
   await assertReadable(pageId);
   const sample = await kvs.get(`sample:v1:${pageId}`);

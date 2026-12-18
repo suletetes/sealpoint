@@ -31,7 +31,7 @@ function dto(record, evaluation) {
 }
 
 export async function getDecision(payload = {}, context = {}) {
-  requireActor(context, payload.context);
+  requireActor(context);
   const pageId = pageIdFrom(payload, context);
   if (!(await canReadPage(pageId))) return { decisions: [], summary: 'No visible decision found.' };
   const decisionId = String(payload.decisionId || `decision-${pageId}`);
@@ -56,7 +56,7 @@ export async function getDecision(payload = {}, context = {}) {
 }
 
 export async function listUnsupportedDecisions(payload = {}, context = {}) {
-  const actor = requireActor(context, payload.context);
+  const actor = requireActor(context);
   const stubs = await listViewerStubs(actor);
   const decisions = [];
   let partialCount = 0;
@@ -84,7 +84,7 @@ export async function listUnsupportedDecisions(payload = {}, context = {}) {
 }
 
 export async function verifyDecision(payload = {}, context = {}) {
-  requireActor(context, payload.context);
+  requireActor(context);
   const pageId = pageIdFrom(payload, context);
   if (!(await canReadPage(pageId))) {
     return { decisions: [], summary: 'The current user cannot read this decision.' };

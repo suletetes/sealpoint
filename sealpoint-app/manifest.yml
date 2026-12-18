@@ -138,7 +138,7 @@ modules:
           title: Optional project key filter
           type: string
           required: false
-          description: Restrict the check to one project. Leave empty to check all visible decisions.
+          description: Keep only decisions whose statement mentions this key. Leave empty to check all visible decisions.
 
     - key: verify-decision
       name: Verify decision
@@ -153,7 +153,7 @@ modules:
           description: Prefer the deterministic page id from context over a typed input.
 
 
-    # --- rovo:mcp minimal DTO tools (task T6.5 / FR-16) ---
+    # --- rovo:mcp minimal DTO tools ---
     - key: mcp-get-decision
       name: MCP get decision
       function: mcp-get-decision-fn
@@ -195,11 +195,9 @@ modules:
   rovo:mcp:
     - key: sealpoint-mcp
       name: Sealpoint MCP
-      # task T6.5 + FR-16: SEPARATE read-only actions with MINIMAL app-owned
-      # DTO {decisionId,status,pageId}. `rovo:mcp` references action keys;
-      # separate `mcp-*` functions keep external output minimal independent of
-      # the richer `rovo:agent` actions. (req FR-15 same-three naming is a
-      # documented spec conflict; strict minimal output is satisfied.)
+      # Minimal app-owned DTO {decisionId,status,pageId}: separate `mcp-*`
+      # functions keep external output minimal independent of the richer
+      # `rovo:agent` actions.
       tools:
         - mcp-get-decision
         - mcp-list-unsupported-decisions

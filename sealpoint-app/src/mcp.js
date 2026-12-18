@@ -32,7 +32,7 @@ function mcpMinimal(record, status) {
 }
 
 export async function mcpGetDecision(payload = {}, context = {}) {
-  requireActor(context, payload.context);
+  requireActor(context);
   const pageId = pageIdFrom(payload, context);
   if (!(await canReadPage(pageId))) return { decisions: [] };
   const record = await readSeal(pageId, decisionIdFor(payload, pageId));
@@ -41,7 +41,7 @@ export async function mcpGetDecision(payload = {}, context = {}) {
 }
 
 export async function mcpVerifyDecision(payload = {}, context = {}) {
-  requireActor(context, payload.context);
+  requireActor(context);
   const pageId = pageIdFrom(payload, context);
   if (!(await canReadPage(pageId))) return { decisions: [] };
   const record = await readSeal(pageId, decisionIdFor(payload, pageId));
@@ -51,7 +51,7 @@ export async function mcpVerifyDecision(payload = {}, context = {}) {
 }
 
 export async function mcpListUnsupportedDecisions(payload = {}, context = {}) {
-  const actor = requireActor(context, payload.context);
+  const actor = requireActor(context);
   const stubs = await listViewerStubs(actor);
   const decisions = [];
   for (const stub of stubs) {

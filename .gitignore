@@ -28,9 +28,38 @@ mew.txt
 __pycache__/
 *.pyc
 
+# Video production intermediates and raw recordings (regenerate locally, too heavy to commit)
+submission/video/clips/
+submission/video/frames/
+submission/video/slides/
+submission/video/seg-*.mp4
+submission/video/voice-*.wav
+submission/video/segments.txt
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
 *.swp
+submission/video/assemble.ps1
+submission/video/make-slides.mjs
+submission/video/make-voice.ps1
+submission/video/recording-report.md
+submission/video/render.html
+submission/video/sealpoint-walkthrough-final.mp4
+submission/video/sealpoint-walkthrough.mp4
+submission/video/voiceover-script.md
+submission/video/walkthrough-storyboard.md
+submission/presentation/presentation.html
+submission/01-project-overview.md
+submission/02-project-story.md
+submission/03-built-with.txt
+submission/04-additional-info.txt
+submission/05-testing-instructions.txt
+submission/06-bonus-teamwork-graph.md
+submission/architecture.mmd
+submission/install-link.txt
+submission/README.md
+submission/diagrams/generate_diagrams.py
+devpost.txt

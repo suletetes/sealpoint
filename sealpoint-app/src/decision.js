@@ -53,7 +53,7 @@ async function draftStatement(pageId) {
 
 /** WRITES ONLY from a resolver-driven UI action, never from an action/MCP tool. */
 export async function sealDecision(payload = {}, context = {}) {
-  const actor = requireActor(context, payload.context);
+  const actor = requireActor(context);
   const ids = identifiers(payload, context);
   await assertReadable(ids.pageId);
 
@@ -116,7 +116,7 @@ export async function evaluateRecord(record) {
 
 export async function checkDecision(payload = {}, context = {}) {
   const startedAt = Date.now();
-  const actor = requireActor(context, payload.context);
+  const actor = requireActor(context);
   const ids = identifiers(payload, context);
   setCorrelation(newCorrelationId());
   await assertReadable(ids.pageId);
@@ -160,7 +160,7 @@ export async function supersessionChain(record, max = 20) {
 
 /** Marks a decision as historical without deleting its seal. */
 export async function supersedeDecision(payload = {}, context = {}) {
-  const actor = requireActor(context, payload.context);
+  const actor = requireActor(context);
   const ids = identifiers(payload, context);
   await assertReadable(ids.pageId);
   const existing = await readSeal(ids.pageId, ids.decisionId);
@@ -182,7 +182,7 @@ export async function supersedeDecision(payload = {}, context = {}) {
 }
 
 export async function reconfirmDecision(payload = {}, context = {}) {
-  const actor = requireActor(context, payload.context);
+  const actor = requireActor(context);
   const ids = identifiers(payload, context);
   await assertReadable(ids.pageId);
   const existing = await readSeal(ids.pageId, ids.decisionId);

@@ -11,17 +11,16 @@ Sealpoint is an Atlassian Forge app for Codegeist 2026. It records a decision in
 1. [Why Sealpoint exists](#why-sealpoint-exists)
 2. [What the app does](#what-the-app-does)
 3. [Architecture](#architecture)
-4. [Walkthrough video and deck](#walkthrough-video-and-deck)
-5. [Repository layout](#repository-layout)
-6. [Prerequisites](#prerequisites)
-7. [Local verification](#local-verification)
-8. [Configuration](#configuration)
-9. [Deploy and install](#deploy-and-install)
-10. [Judge walkthrough](#judge-walkthrough)
-11. [Security and privacy](#security-and-privacy)
-12. [Testing](#testing)
-13. [Documentation in this repository](#documentation-in-this-repository)
-14. [License](#license)
+4. [Repository layout](#repository-layout)
+5. [Prerequisites](#prerequisites)
+6. [Local verification](#local-verification)
+7. [Configuration](#configuration)
+8. [Deploy and install](#deploy-and-install)
+9. [Judge walkthrough](#judge-walkthrough)
+10. [Security and privacy](#security-and-privacy)
+11. [Testing](#testing)
+12. [Documentation in this repository](#documentation-in-this-repository)
+13. [License](#license)
 
 ## Why Sealpoint exists
 
@@ -82,24 +81,13 @@ The submission diagram set goes one level deeper on the same system: how evidenc
 
 ![Surfaces](submission/diagrams/surfaces.svg)
 
-## Walkthrough video and deck
-
-| Artifact | Path |
-|---|---|
-| Walkthrough video, 4:46, 1280x720 | [`submission/video/sealpoint-walkthrough-final.mp4`](submission/video/sealpoint-walkthrough-final.mp4) |
-| Presentation deck, 8 slides | [`submission/presentation/presentation.html`](submission/presentation/presentation.html) |
-| Voiceover script and storyboard | [`submission/video/voiceover-script.md`](submission/video/voiceover-script.md), [`submission/video/walkthrough-storyboard.md`](submission/video/walkthrough-storyboard.md) |
-| Devpost submission text | [`submission/02-project-story.md`](submission/02-project-story.md) |
-
-The deck opens in any browser: arrow keys navigate, `N` toggles speaker notes and `Esc` shows the slide overview.
-
 ## Repository layout
 
 | Path | Purpose |
 |---|---|
 | `sealpoint-app/` | Deployable Forge application source |
 | `sealpoint-app/manifest.yml` | App manifest with modules, scopes and resources |
-| `sealpoint-app/src/frontend/index.jsx` | Native UI Kit modal with every documented state |
+| `sealpoint-app/src/frontend/index.jsx` | Native UI Kit modal: loading, empty, unsealed, sealed views with result banners |
 | `sealpoint-app/src/resolver.js` | UI action dispatcher |
 | `sealpoint-app/src/evidence.js` | Curated query chain and same user re observation |
 | `sealpoint-app/src/decision.js` | Seal, check, re confirmation and supersession |
@@ -153,7 +141,7 @@ forge variables set --environment production  SEALPOINT_HMAC_SECRET "<random-sec
 
 Replace `app.id` in `sealpoint-app/manifest.yml` with the UUID returned by `forge create`. No other code change is required.
 
-The app declares Confluence scopes, Jira read scope, Forge KVS scope and object level Teamwork Graph scopes. The full scope list, with a one line justification for each, is kept in the local judge guide and is not published here.
+The app declares Confluence scopes (including page create, edit and delete for the sample helper), Jira read and write scopes for sample evidence, Forge KVS scope and object level Teamwork Graph scopes. The full scope list, with a one line justification for each, is kept in the local judge guide and is not published here.
 
 ## Deploy and install
 
@@ -197,7 +185,7 @@ Forge KVS is tenant scoped but not user scoped. The canonical seal is stored wit
 
 MCP tools return a minimal DTO containing decision id, page id, status, version, timestamp, summary and per object status lines. They do not return raw graph nodes, ARIs, source URLs, hashes or decision text.
 
-Logs carry a random correlation id, object ARI, outcome and duration. They contain no account identifiers, names, emails or user generated content. All digests are keyed HMAC values, never bare hashes of user content.
+Logs carry a random correlation id, a decision id, outcome, counters and duration. They contain no account identifiers, names, emails or user generated content. All digests are keyed HMAC values, never bare hashes of user content.
 
 ## Testing
 
@@ -227,8 +215,6 @@ A ten day executable test plan is kept locally and is not published in this repo
 | [Seal and check lifecycle](submission/diagrams/seal-check-lifecycle.svg) | Seal, re-check and named change states |
 | [Security model](submission/diagrams/security-model.svg) | Fail-closed access, HMAC seals, minimal MCP DTO |
 | [Architecture graph](submission/architecture.mmd) | Mermaid source of the request path ([render](submission/architecture.png)) |
-| [Project story](submission/02-project-story.md) | The Devpost write-up: problem, design, evidence chain, lessons |
-| [Recording report](submission/video/recording-report.md) | How the walkthrough video was recorded and edited |
 | [App README](sealpoint-app/README.md) | Deployable app structure and configuration |
 
 The detailed requirements, design, task plan, research dossier, audits, skill log, task status and submission checklist are local working documents. They are deliberately excluded from version control and from this remote repository.

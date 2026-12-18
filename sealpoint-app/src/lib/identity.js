@@ -2,15 +2,15 @@ import { createHmac } from 'crypto';
 
 /**
  * Identity is taken ONLY from server-provided function context.
- * Action `inputs` are LLM-extracted and are never an identity source.
+ * Action `inputs` are LLM-extracted and are never an identity source:
+ * `payload.context` is client-supplied, so it is deliberately not a candidate.
  * Canonical function context uses `principal.accountId`; resolver context may
  * use `accountId`. Chat / MCP invocations outside a page view can omit both.
  */
-export function getActor(context, payloadContext) {
+export function getActor(context) {
   const candidates = [
     context?.principal?.accountId,
     context?.accountId,
-    payloadContext?.accountId,
   ];
   for (const candidate of candidates) {
     if (typeof candidate === 'string' && candidate.trim().length > 0) {
@@ -20,8 +20,8 @@ export function getActor(context, payloadContext) {
   return null;
 }
 
-export function requireActor(context, payloadContext) {
-  const actor = getActor(context, payloadContext);
+export function requireActor(context) {
+  const actor = getActor(context);
   if (!actor) {
     const error = new Error('No authenticated identity in function context');
     error.code = 'NO_IDENTITY';
