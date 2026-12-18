@@ -1,4 +1,4 @@
-// Regression tests for defects found in the 2026-12-04 deep audit.
+// Regression tests for defects fixed during the build.
 const { main } = require('../src/resolver');
 const { listUnsupportedDecisions, getDecision } = require('../src/actions');
 const { collectFromGraph } = require('../src/evidence');

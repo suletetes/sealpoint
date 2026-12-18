@@ -145,7 +145,7 @@ function ownerEvidence(node, variables) {
  * the caller refuses to seal rather than assembling a partial set.
  */
 export async function collectFromGraph(payload = {}, context = {}) {
-  requireActor(context, payload.context);
+  requireActor(context);
   const pageId = String(payload.pageId || context.extension?.content?.id || '').trim();
   const cloudId = String(payload.cloudId || context.cloudId || '').trim();
   if (!/^\d+$/.test(pageId) || !cloudId) {

@@ -53,9 +53,9 @@ describe('identity and authorisation', () => {
     expect(getActor({ principal: { accountId: 'a' } }, { accountId: 'b' })).toBe('a');
   });
 
-  test('falls back to resolver accountId, then fails closed', () => {
+  test('accepts resolver accountId but never a client payload accountId', () => {
     expect(getActor({ accountId: 'r' })).toBe('r');
-    expect(getActor({}, { accountId: 'p' })).toBe('p');
+    expect(getActor({}, { accountId: 'p' })).toBeNull();
     expect(getActor({}, {})).toBeNull();
   });
 

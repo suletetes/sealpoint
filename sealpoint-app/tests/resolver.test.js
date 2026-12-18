@@ -162,7 +162,7 @@ test('a superseded decision is historical and excluded from unsupported lists', 
   expect(refused.status).toBe('refused');
 });
 
-test('cross-user seal read is denied', async () => {
+test('seal is scoped to its page', async () => {
   await main({ payload: { action: 'seal', statement: 'Retire pricing.' }, context });
   const other = { ...context, principal: { accountId: 'acc-2' }, extension: { content: { id: '1002' } } };
   const result = await main({ payload: { action: 'getState' }, context: other });
