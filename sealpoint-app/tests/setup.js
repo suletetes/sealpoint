@@ -9,4 +9,5 @@ afterEach(() => {
   apiMock.asUser().requestTeamworkGraph.mockReset();
   apiMock.asUser().requestConfluence.mockReset();
   apiMock.asUser().requestJira.mockReset();
+  try { require('../src/evidence').clearEvidenceCache(); } catch (error) {}
 });

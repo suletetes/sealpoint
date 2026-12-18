@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, Heading, Inline, Link, Lozenge,
+  Box, Button, DynamicTable, Inline, Link, Lozenge,
   SectionMessage, Spinner, Stack, Text, Textfield, useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
@@ -196,7 +196,7 @@ const App = () => {
         await refresh();
         return;
       }
-      if (response.status === 'changed' || response.status === 'partial') {
+      if (response.status === 'changed') {
         setResult({ status: 'information', reason: response.message });
         return;
       }
@@ -225,14 +225,13 @@ const App = () => {
   return (
     <Stack space="space.200">
       <Inline space="space.100" alignBlock="center">
-        <Heading size="medium">Sealpoint</Heading>
         <Lozenge appearance={statusAppearance(headerStatus)}>{headerStatus}</Lozenge>
       </Inline>
 
-      {data?.statement || statement ? (
+      {(data?.statement || data?.draft?.statement || statement) ? (
         <Box>
           <Text as="span" weight="bold">Decision: </Text>
-          <Text as="span">{data?.statement || statement}</Text>
+          <Text as="span">{data?.statement || data?.draft?.statement || statement}</Text>
         </Box>
       ) : null}
 
@@ -251,7 +250,9 @@ const App = () => {
         <Stack space="space.100">
           <Text>No decision has been recorded on this page.</Text>
           <Textfield
-            placeholder="What was decided? (max 500 characters)"
+            name="statement"
+            label="What was decided?"
+            placeholder="Max 500 characters"
             value={statement}
             onChange={(event) => setStatement(event.target.value)}
             isRequired
@@ -264,13 +265,21 @@ const App = () => {
 
       {view === 'unsealed' ? (
         <Stack space="space.100">
+          <Textfield
+            name="statement"
+            label="What was decided?"
+            placeholder="Max 500 characters"
+            value={statement || data?.draft?.statement || ''}
+            onChange={(event) => setStatement(event.target.value)}
+            isRequired
+          />
           {!graphReady ? (
             <Text size="small">Evidence is being assembled from Teamwork Graph. The seal button stays disabled until it is ready.</Text>
           ) : null}
           <Button
             appearance="primary"
-            isDisabled={busy || !graphReady}
-            onClick={() => run('seal', { statement: statement || data?.statement }, { total: evidence.length })}
+            isDisabled={busy || !graphReady || !(statement || data?.draft?.statement || data?.statement)}
+            onClick={() => run('seal', { statement: statement || data?.draft?.statement || data?.statement }, { total: evidence.length })}
           >
             Seal decision
           </Button>
@@ -283,7 +292,8 @@ const App = () => {
           <Button appearance="primary" isDisabled={busy} onClick={() => run('check', {}, { total: data?.evidenceCount })}>Check decision</Button>
           <Button isDisabled={busy} onClick={() => run('reconfirm')}>Record re-confirmation</Button>
           <Textfield
-            placeholder="Successor decision id"
+            name="successor"
+            label="Successor decision id"
             value={successor}
             onChange={(event) => setSuccessor(event.target.value)}
           />
@@ -318,9 +328,9 @@ const App = () => {
           </Stack>
         </SectionMessage>
       ) : (
-        <Button isDisabled={busy} onClick={() => {
-          run('loadSample');
+        <Button isDisabled={busy} onClick={async () => {
           setGraphReady(false);
+          await run('loadSample');
           pollEvidence(0);
         }}>Load sample</Button>
       )}
@@ -328,8 +338,36 @@ const App = () => {
   );
 };
 
+// desig §3.2: any uncaught error renders a recoverable state, never a blank modal.
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <Stack space="space.200">
+          <SectionMessage appearance="error" title="Something went wrong">
+            <Text>{this.state.error?.message || 'The app could not render.'}</Text>
+          </SectionMessage>
+          <Button onClick={() => { this.setState({ error: null }); }}>Retry</Button>
+        </Stack>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 ForgeReconciler.render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>,
 );

@@ -16,7 +16,7 @@ Use these tools when someone asks whether a decision still holds, which of their
    - **changed** — the object was checked and no longer matches the sealed state;
    - **unchanged** — it was checked and matches;
    - **unknown** — it could not be checked. An unknown object is excluded from the changed count, never treated as safe.
-4. Cite the page id or object ARI returned by the tools. Never guess issue keys, goal names, counts or dates.
+4. Cite the page id returned by the tools. Never guess issue keys, goal names, counts or dates. No ARIs are returned.
 5. If the result is empty, say that no unsupported decisions were found. If the tool reports that evidence could not be assembled, say that no seal could be created — do not present an empty evidence set as a valid decision.
 
 ## Output contract (few-shot)
@@ -26,9 +26,9 @@ Example — unsupported decision:
 ```
 1 decision unsupported.
 Decision: Decision: retire the legacy pricing service (PAY)
-Evidence: ORB-41 — sealed Done, found In Progress (ari:cloud:jira:.../issue/ORB-41)
+Evidence: ORB-41 — sealed Done, found In Progress
 Reason: Jira work item was reopened after the seal.
-Evidence: Pricing migration runbook — sealed version 7, found version 8 (ari:cloud:confluence:.../page/...)
+Evidence: Pricing migration runbook — sealed version 7, found version 8 
 Reason: Linked Confluence page was edited after the seal.
 ```
 

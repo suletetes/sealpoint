@@ -1,12 +1,13 @@
 import { requireActor } from './lib/identity';
 import { canReadPage } from './lib/access';
 import { readSeal, listViewerStubs } from './lib/kvs';
-import { evaluateRecord } from './decision';
+import { evaluateRecord, supersessionChain } from './decision';
 
 function pageIdFrom(payload, context) {
+  // FR-17: deterministic server context wins; a typed pageId is a hint only.
   return String(
-    payload?.context?.extension?.content?.id
-      || context?.extension?.content?.id
+    context?.extension?.content?.id
+      || payload?.context?.extension?.content?.id
       || payload?.pageId
       || '',
   ).trim();
@@ -40,12 +41,15 @@ export async function getDecision(payload = {}, context = {}) {
     decisions: [{
       ...dto(record),
       statement: record.statement,
+      // App-owned DTO only (FR-16/T6.5): label + type. No sealedState, no
+      // keyed hashes, no account identifiers, no ARIs, no source URLs.
       sealedItems: record.evidence.map((item) => ({
         label: item.label,
         type: item.type,
-        sealedState: item.sealedState,
       })),
       supersededBy: record.supersededBy || null,
+      // FR-07: chain of up to 20 links, historical.
+      supersessionChain: await supersessionChain(record),
     }],
     summary: `Decision ${record.decisionId} is sealed with ${record.evidence.length} evidence objects.`,
   };

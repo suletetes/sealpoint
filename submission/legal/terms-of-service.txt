@@ -1,0 +1,11 @@
+Sealpoint Terms of Service
+==========================
+
+Sealpoint is provided as-is for evaluation and demonstration, without warranties of any kind.
+
+- Use it for decision tracking, not as the sole record for legal, financial or safety-critical decisions.
+- You are responsible for the content you record and for who can read the pages where it is installed.
+- The app may be changed or removed at any time; seals are immutable by design while the app is installed.
+
+Contact
+sulea841@gmail.com

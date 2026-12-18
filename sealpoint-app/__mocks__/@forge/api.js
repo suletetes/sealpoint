@@ -17,5 +17,13 @@ const authorize = jest.fn(() => ({
   onConfluenceContent: jest.fn(() => ({ canRead: jest.fn(async () => true) })),
 }));
 
-module.exports = { default: { asUser, asApp, authorize }, asUser, asApp, authorize };
+// Mirrors @forge/api's route tag: return the interpolated path string.
+const route = (strings, ...values) => strings.reduce(
+  (acc, part, index) => acc + part + (index < values.length ? encodeURIComponent(String(values[index])) : ''),
+  '',
+);
+
+const api = { asUser, asApp, authorize, route };
+
+module.exports = { default: api, asUser, asApp, authorize, route };
 module.exports.__mocks = { requestTeamworkGraph, requestConfluence, requestJira };

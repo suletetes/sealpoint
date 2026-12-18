@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">Seal and check lifecycle</title>
+  <desc id="desc">Evidence is canonicalised, HMAC-SHA256 sealed and written to Forge KVS with an optimistic lock; a later check re-issues the same queries as the same user and reports unchanged, changed or unknown per object, with unknown never counted as safe. Empty evidence or a union over 25 refuses to seal.</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0052CC"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00875A"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#FF8B00"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DE350B"/></marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6B778C"/></marker>
+  </defs>
+  <rect width="1280" height="640" fill="#FFFFFF"/>
+  <text x="48" y="44" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#0B1B2B" font-weight="700">Seal and check lifecycle</text>
+  <text x="48" y="68" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#44546F">Sealpoint · a seal records what was true · a check re-reads it as the same user · tri-state, fail closed</text>
+  <rect x="50" y="140" width="210" height="84" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Evidence set</text>
+<text x="66" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">typed objects · ARIs</text>
+<text x="66" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">union ≤ 25</text>
+  <rect x="330" y="140" width="210" height="84" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="346" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Canonicalise</text>
+<text x="346" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">stable key order</text>
+<text x="346" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">Jira ADF normalised</text>
+  <rect x="610" y="140" width="210" height="84" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="626" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">HMAC-SHA256</text>
+<text x="626" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">SEALPOINT_HMAC_SECRET</text>
+<text x="626" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">Forge-encrypted · rotated</text>
+  <rect x="890" y="140" width="240" height="84" rx="8" fill="#FFFAE6" stroke="#FF8B00" stroke-width="1.5"/>
+<text x="906" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Forge KVS write</text>
+<text x="906" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">kvs.setSecret, then kvs.transact</text>
+<text x="906" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">optimistic lock on version</text>
+  <rect x="50" y="380" width="230" height="96" rx="8" fill="#0B1B2B" stroke="#0B1B2B" stroke-width="1.5"/>
+<text x="66" y="407" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#FFFFFF" font-weight="600">Overall result</text>
+<text x="66" y="426" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#C9D4E3">supported · unsupported · partial</text>
+<text x="66" y="441.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#C9D4E3">partial = no changed + ≥1 unknown</text>
+  <rect x="340" y="380" width="220" height="96" rx="8" fill="#FFFFFF" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="356" y="406" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Tri-state per object</text>
+<rect x="357.0" y="416" width="58" height="22" rx="11" fill="#E3FCEF" stroke="#00875A" stroke-width="1.2"/>
+<text x="386" y="431" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" fill="#0B1B2B" text-anchor="middle">unchanged</text>
+<rect x="421.0" y="416" width="58" height="22" rx="11" fill="#FFEBE6" stroke="#DE350B" stroke-width="1.2"/>
+<text x="450" y="431" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" fill="#0B1B2B" text-anchor="middle">changed</text>
+<rect x="485.0" y="416" width="58" height="22" rx="11" fill="#FFFFFF" stroke="#6B778C" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="514" y="431" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" fill="#0B1B2B" text-anchor="middle">unknown</text>
+<text x="356" y="460" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">unknown is never counted as safe</text>
+  <rect x="620" y="380" width="210" height="96" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="636" y="407" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Per-field compare</text>
+<text x="636" y="426" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">names the field</text>
+<text x="636" y="441.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">old → new value</text>
+  <rect x="890" y="380" width="240" height="96" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="906" y="407" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Check as the same user</text>
+<text x="906" y="426" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">identical queries re-issued</text>
+<text x="906" y="441.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">check results never cached</text>
+  <rect x="50" y="290" width="120" height="64" rx="8" fill="#FFEBE6" stroke="#DE350B" stroke-width="1.5"/>
+<text x="66" y="317" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#0B1B2B" font-weight="600">No evidence</text>
+<text x="66" y="336" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">no seal created</text>
+  <rect x="190" y="290" width="150" height="64" rx="8" fill="#FFEBE6" stroke="#DE350B" stroke-width="1.5"/>
+<text x="206" y="317" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#0B1B2B" font-weight="600">Union &gt; 25</text>
+<text x="206" y="336" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">refuse, no seal</text>
+  <path d="M 260 182 L 330 182" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 540 182 L 610 182" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 820 182 L 890 182" fill="none" stroke="#FF8B00" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <text x="855" y="172" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F" text-anchor="middle">seal</text>
+  <path d="M 1010 224 L 1010 380" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow-blue)"/>
+  <text x="1020" y="305" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">sealed record</text>
+  <path d="M 890 428 L 830 428" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 620 428 L 560 428" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 340 428 L 280 428" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 100 224 L 100 290" fill="none" stroke="#DE350B" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow-red)"/>
+  <path d="M 230 224 L 230 290" fill="none" stroke="#DE350B" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow-red)"/>
+  <path d="M 48 588 L 74 588" stroke="#0052CC" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+<text x="82" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Request / read</text>
+<path d="M 196.7 588 L 222.7 588" stroke="#FF8B00" stroke-width="1.8" fill="none" marker-end="url(#arrow-amber)"/>
+<text x="230.7" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Seal / persist</text>
+<path d="M 345.4 588 L 371.4 588" stroke="#00875A" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+<text x="379.4" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Unchanged / safe</text>
+<path d="M 506.2 588 L 532.2 588" stroke="#DE350B" stroke-width="1.8" fill="none" marker-end="url(#arrow-red)"/>
+<text x="540.2" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Refuse / changed</text>
+  <text x="48" y="616" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#626F86">unknown is never folded into unchanged · a missing scope often returns HTTP 200 with empty data</text>
+</svg>

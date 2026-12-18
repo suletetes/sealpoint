@@ -3,8 +3,32 @@ import { QUERIES, collectConnection, runGraphQuery } from './lib/twg';
 import { pageAri, userAri } from './lib/ari';
 import { getConfluencePage, getJiraIssue } from './lib/rest';
 import { requireActor } from './lib/identity';
+import { canReadPage } from './lib/access';
 
 const MAX_WORK_ITEMS = 5;
+
+// NFR-01: cache ONLY evidence assembly, 30s, keyed pageId + decisionId +
+// cloudId, invalidated on seal / re-confirmation. Check results are never
+// cached. In-memory per function instance; correctness preserved (check
+// re-reads live state; assembly may reuse a fresh cached set).
+const EVIDENCE_CACHE = new Map();
+const EVIDENCE_TTL_MS = 30000;
+
+function evidenceCacheKey(pageId, cloudId, decisionId) {
+  return `${pageId}|${cloudId}|${decisionId || ''}`;
+}
+
+export function invalidateEvidence(pageId, decisionId) {
+  for (const key of Array.from(EVIDENCE_CACHE.keys())) {
+    if (key.startsWith(`${pageId}|`) && (decisionId === undefined || key.endsWith(`|${decisionId}`))) {
+      EVIDENCE_CACHE.delete(key);
+    }
+  }
+}
+
+export function clearEvidenceCache() {
+  EVIDENCE_CACHE.clear();
+}
 
 function uniqueBy(items, keyFn) {
   const seen = new Set();
@@ -127,23 +151,40 @@ export async function collectFromGraph(payload = {}, context = {}) {
   if (!/^\d+$/.test(pageId) || !cloudId) {
     return { ok: false, reason: 'A numeric page id and cloudId are required', evidence: [] };
   }
+  // FR-17: this function is also a standalone Forge handler; never assemble
+  // evidence for a page the current user cannot read. Fail closed as a
+  // refusal (T1.4 ok:false), not a thrown error.
+  if (!(await canReadPage(pageId))) {
+    return { ok: false, evidence: [], reason: 'The current user cannot read this page' };
+  }
+
+  // NFR-01: reuse a fresh cached assembly if present.
+  const cacheKey = evidenceCacheKey(pageId, cloudId, payload.decisionId);
+  const cached = EVIDENCE_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.at <= EVIDENCE_TTL_MS) {
+    return { ...cached.result, cached: true };
+  }
 
   const pageIdentifier = pageAri(pageId, cloudId);
   const notes = [];
   const ownersResult = await collectConnection(QUERIES.owners, { id: pageIdentifier }, 'confluencePageOwners');
   const pagesResult = await collectConnection(QUERIES.linkedPages, { id: pageIdentifier }, 'confluencePageLinkedConfluencePages');
 
-  if (!ownersResult.ok || !pagesResult.ok) {
+  if (!ownersResult.ok) {
     return {
       ok: false,
       evidence: [],
       reason: 'Evidence could not be assembled from Teamwork Graph',
-      notes: [ownersResult.reason, pagesResult.reason].filter(Boolean),
+      notes: [ownersResult.reason].filter(Boolean),
     };
   }
+  // A stale linked-page edge can make TWG return a GraphQL null-node error.
+  // Keep owners authoritative and record a partial-note instead of refusing
+  // the whole assembly; never invent the missing pages.
+  if (!pagesResult.ok) notes.push(`Linked pages unavailable: ${pagesResult.reason}`);
 
   const owners = uniqueBy(ownersResult.edges, (node) => node.id).slice(0, 25);
-  const linkedPages = uniqueBy(pagesResult.edges, (node) => node.id).slice(0, 25);
+  const linkedPages = pagesResult.ok ? uniqueBy(pagesResult.edges, (node) => node.id).slice(0, 25) : [];
   const evidence = [
     ...owners.map((node) => ownerEvidence(node, { id: pageIdentifier })),
     ...linkedPages.map((node) => pageEvidence(node, { id: pageIdentifier })),
@@ -185,12 +226,22 @@ export async function collectFromGraph(payload = {}, context = {}) {
     }
   }
 
-  const deduped = uniqueBy(evidence, (item) => item.ari).slice(0, 25);
+  const deduped = uniqueBy(evidence, (item) => item.ari);
   if (deduped.length === 0) {
     return {
       ok: false,
       evidence: [],
       reason: 'No graph-linked evidence was found for this page',
+      notes,
+    };
+  }
+  // FR-04: a decision seals 1-25 objects. An oversized union refuses; it is
+  // never silently truncated.
+  if (deduped.length > 25) {
+    return {
+      ok: false,
+      evidence: [],
+      reason: `Evidence union exceeds the 25-object limit (${deduped.length} objects); refusing to seal. Narrow the linked evidence.`,
       notes,
     };
   }
@@ -213,63 +264,105 @@ export async function collectFromGraph(payload = {}, context = {}) {
     }
   }
 
-  return { ok: true, evidence: deduped, notes, reason: null };
+  const result = { ok: true, evidence: deduped, notes, reason: null };
+  EVIDENCE_CACHE.set(cacheKey, { at: Date.now(), result });
+  return result;
+}
+
+/** Bounded concurrency (≤5). T3.1 `Promise.allSettled`; `unknown` never rejects. */
+async function mapLimit(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  async function run() {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      try {
+        results[index] = await worker(items[index], index);
+      } catch (error) {
+        // Any unexpected rejection becomes `unknown`, never a whole-check
+        // failure and never `unchanged`.
+        const ari = items[index] && items[index].ari;
+        results[index] = { ari, status: 'unknown', reason: error.message || 'check failed' };
+      }
+    }
+  }
+  const size = Math.max(1, Math.min(limit, items.length || 1));
+  // T3.1: allSettled; independent checks don't reject the batch.
+  await Promise.allSettled(Array.from({ length: size }, () => run()));
+  return results.filter((row) => row != null);
+}
+
+function withTimeout(ms, promise, onTimeout) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((resolve) => { timer = setTimeout(() => resolve(onTimeout()), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+const OBSERVE_TIMEOUT_MS = 15000; // T3.1 hard deadline ~15s; UI resolver ≤25s
+
+async function observeOne(item) {
+  // T3.1: per-object hard deadline; a slow object is `unknown`, not safe.
+  return withTimeout(
+    OBSERVE_TIMEOUT_MS,
+    observeOneInner(item),
+    () => ({ ari: item && item.ari, status: 'unknown', reason: 'Object check timed out' }),
+  );
+}
+
+async function observeOneInner(item) {
+  const check = item.check;
+  if (!check || !QUERIES[check.queryKey]) {
+    return { ari: item.ari, status: 'unknown', reason: 'No check descriptor was sealed' };
+  }
+  const result = await runGraphQuery(QUERIES[check.queryKey], check.variables);
+  if (!result.ok) {
+    return { ari: item.ari, status: 'unknown', reason: result.reason };
+  }
+  const connection = result.data?.[check.field] || {};
+  const node = (connection.edges || [])
+    .map((edge) => edge?.node)
+    .find((candidate) => candidate && candidate.id === check.id);
+  if (!node) {
+    // An empty graph result can mean a missing scope; never call it a change.
+    return { ari: item.ari, status: 'unknown', reason: 'Object was not returned by the re-query' };
+  }
+  const state = { ...item.sealedState };
+  if (node.status?.name !== undefined) state.status = node.status.name;
+  if (node.status?.statusCategory?.key !== undefined) state.statusCategory = node.status.statusCategory.key;
+  if (node.summary !== undefined) state.summary = node.summary;
+  if (node.title !== undefined) state.title = node.title;
+  if (node.status !== undefined && typeof node.status === 'string') state.status = node.status;
+  if (node.lastUpdatedAt !== undefined) state.lastUpdatedAt = node.lastUpdatedAt;
+  if (node.archived !== undefined) state.archived = Boolean(node.archived);
+  if (node.goalType?.state !== undefined) state.state = node.goalType.state;
+  if (node.updatedAt !== undefined) state.updatedAt = node.updatedAt;
+  if (node.name !== undefined && item.type === 'atlassian-user') state.name = node.name;
+
+  let restFailure = null;
+  if (item.check?.rest?.kind === 'confluence') {
+    const observed = await getConfluencePage(api, item.check.rest.id);
+    if (observed.status === 'ok') state.restVersion = observed.state.version;
+    else restFailure = observed.reason;
+  }
+  if (item.check?.rest?.kind === 'jira') {
+    const observed = await getJiraIssue(api, item.check.rest.id);
+    if (observed.status === 'ok') {
+      state.restStatus = observed.state.status;
+      state.restDescription = observed.state.description;
+    } else {
+      restFailure = observed.reason;
+    }
+  }
+
+  return restFailure
+    ? { ari: item.ari, status: 'unknown', reason: restFailure }
+    : { ari: item.ari, status: 'ok', state, errors: [] };
 }
 
 /** Re-issues the identical queries as the same user to observe current state. */
 export async function observeEvidence(sealedEvidence) {
-  const observations = [];
-  for (const item of sealedEvidence || []) {
-    const check = item.check;
-    if (!check || !QUERIES[check.queryKey]) {
-      observations.push({ ari: item.ari, status: 'unknown', reason: 'No check descriptor was sealed' });
-      continue;
-    }
-    const result = await runGraphQuery(QUERIES[check.queryKey], check.variables);
-    if (!result.ok) {
-      observations.push({ ari: item.ari, status: 'unknown', reason: result.reason });
-      continue;
-    }
-    const connection = result.data?.[check.field] || {};
-    const node = (connection.edges || [])
-      .map((edge) => edge?.node)
-      .find((candidate) => candidate && candidate.id === check.id);
-    if (!node) {
-      // An empty graph result can mean a missing scope; never call it a change.
-      observations.push({ ari: item.ari, status: 'unknown', reason: 'Object was not returned by the re-query' });
-      continue;
-    }
-    const state = { ...item.sealedState };
-    if (node.status?.name !== undefined) state.status = node.status.name;
-    if (node.status?.statusCategory?.key !== undefined) state.statusCategory = node.status.statusCategory.key;
-    if (node.summary !== undefined) state.summary = node.summary;
-    if (node.title !== undefined) state.title = node.title;
-    if (node.status !== undefined && typeof node.status === 'string') state.status = node.status;
-    if (node.lastUpdatedAt !== undefined) state.lastUpdatedAt = node.lastUpdatedAt;
-    if (node.archived !== undefined) state.archived = Boolean(node.archived);
-    if (node.goalType?.state !== undefined) state.state = node.goalType.state;
-    if (node.updatedAt !== undefined) state.updatedAt = node.updatedAt;
-    if (node.name !== undefined && item.type === 'atlassian-user') state.name = node.name;
-
-    let restFailure = null;
-    if (item.check?.rest?.kind === 'confluence') {
-      const observed = await getConfluencePage(api, item.check.rest.id);
-      if (observed.status === 'ok') state.restVersion = observed.state.version;
-      else restFailure = observed.reason;
-    }
-    if (item.check?.rest?.kind === 'jira') {
-      const observed = await getJiraIssue(api, item.check.rest.id);
-      if (observed.status === 'ok') {
-        state.restStatus = observed.state.status;
-        state.restDescription = observed.state.description;
-      } else {
-        restFailure = observed.reason;
-      }
-    }
-
-    observations.push(restFailure
-      ? { ari: item.ari, status: 'unknown', reason: restFailure }
-      : { ari: item.ari, status: 'ok', state, errors: [] });
-  }
-  return observations;
+  return mapLimit(sealedEvidence || [], 5, observeOne);
 }

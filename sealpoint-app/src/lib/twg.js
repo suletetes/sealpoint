@@ -1,4 +1,5 @@
 import api from '@forge/api';
+import { emit } from './log';
 
 const MAX_ATTEMPTS = 3;
 
@@ -94,25 +95,32 @@ async function callGraph(query, variables) {
 
 /** Returns {ok, data, reason}. Never converts a failed call into an empty success. */
 export async function runGraphQuery(query, variables) {
-  let last = { ok: false, reason: 'Teamwork Graph query did not run', data: null };
+  const started = Date.now();
+  let last = { ok: false, queryOk: false, reason: 'Teamwork Graph query did not run', data: null };
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     try {
       const json = await callGraph(query, variables);
-      if (isGraphOk(json)) return { ok: true, data: json.data, reason: null };
+      if (isGraphOk(json)) {
+        // FR-21: log outcome + duration, never variables or query text.
+        emit({ event: 'twg.query', outcome: 'ok', attempt, durationMs: Date.now() - started });
+        return { ok: true, queryOk: true, data: json.data, reason: null };
+      }
       last = {
         ok: false,
+        queryOk: false,
         data: json?.data || null,
         reason: json?.errors?.length ? JSON.stringify(json.errors) : 'Query returned no usable data',
         transient: isTransient(json?.errors),
       };
       if (!last.transient) break;
     } catch (error) {
-      last = { ok: false, data: null, reason: error.message, transient: isTransient(error) };
+      last = { ok: false, queryOk: false, data: null, reason: error.message, transient: isTransient(error) };
     }
     if (attempt < MAX_ATTEMPTS - 1) {
       await sleep(Math.min(1200, 200 * 2 ** attempt) + Math.floor(Math.random() * 250));
     }
   }
+  emit({ event: 'twg.query', outcome: 'error', attempts: MAX_ATTEMPTS, durationMs: Date.now() - started });
   return last;
 }
 
@@ -123,7 +131,7 @@ export async function collectConnection(query, variables, field) {
   let pages = 0;
   do {
     const result = await runGraphQuery(query, { ...variables, after });
-    if (!result.ok) return { ok: false, edges, reason: result.reason };
+    if (!result.ok) return { ok: false, queryOk: false, edges, reason: result.reason };
     const connection = result.data?.[field] || {};
     const pageEdges = Array.isArray(connection.edges) ? connection.edges : [];
     for (const edge of pageEdges) {
@@ -134,5 +142,5 @@ export async function collectConnection(query, variables, field) {
     after = edges.length >= 25 ? null : (info.hasNextPage ? info.endCursor : null);
     pages += 1;
   } while (after && pages < 20 && edges.length < 25);
-  return { ok: true, edges, reason: null };
+  return { ok: true, queryOk: true, edges, reason: null };
 }

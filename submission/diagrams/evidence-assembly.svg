@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">Evidence assembly</title>
+  <desc id="desc">The Confluence page leads to owners, Jira work items, goals and external pull requests through Teamwork Graph curated queries, with Confluence REST v2 and Jira REST v3 branches; typed evidence objects are assembled into a union capped at 25 and an oversized union refuses to seal.</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0052CC"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00875A"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#FF8B00"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#DE350B"/></marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6B778C"/></marker>
+  </defs>
+  <rect width="1280" height="640" fill="#FFFFFF"/>
+  <text x="48" y="44" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#0B1B2B" font-weight="700">Evidence assembly</text>
+  <text x="48" y="68" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#44546F">Sealpoint · hops run as the invoking user via api.asUser() · union capped at 25, refusal never truncation</text>
+  <rect x="50" y="140" width="220" height="76" rx="8" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+<text x="66" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Confluence page</text>
+<text x="66" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">pageId from product context</text>
+<text x="66" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">ARI built deterministically</text>
+  <rect x="340" y="140" width="240" height="76" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="356" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Owners</text>
+<text x="356" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">confluencePageOwners</text>
+<text x="356" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">user ARIs from identity</text>
+  <rect x="650" y="140" width="220" height="76" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="666" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Jira work items</text>
+<text x="666" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">atlassianUserAssignedJiraWorkItems</text>
+<text x="666" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">work-item ARIs</text>
+  <rect x="940" y="140" width="280" height="76" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="956" y="167" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Goals + external PRs</text>
+<text x="956" y="186" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">jiraWorkItemGoals · goal nodes</text>
+<text x="956" y="201.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">jiraWorkItemLinkedExternalPullRequests</text>
+  <rect x="50" y="320" width="220" height="76" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="66" y="347" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Confluence REST v2</text>
+<text x="66" y="366" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">page · version · status</text>
+<text x="66" y="381.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">canRead() permission check</text>
+  <rect x="340" y="320" width="240" height="76" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="356" y="347" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Linked Confluence pages</text>
+<text x="356" y="366" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">confluencePageLinkedConfluencePages</text>
+<text x="356" y="381.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#44546F">linked page ARIs</text>
+  <rect x="650" y="320" width="220" height="76" rx="8" fill="#F7F8FA" stroke="#C1C7D0" stroke-width="1.5"/>
+<text x="666" y="347" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Jira REST v3</text>
+<text x="666" y="366" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">issue status · summary</text>
+<text x="666" y="381.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">description (ADF) hash</text>
+  <rect x="50" y="480" width="840" height="84" rx="8" fill="#0B1B2B" stroke="#0B1B2B" stroke-width="1.5"/>
+<text x="66" y="507" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#FFFFFF" font-weight="600">Evidence assembler</text>
+<text x="66" y="526" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#C9D4E3">typed objects: ARI · type · label · URL</text>
+<text x="66" y="541.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#C9D4E3">union capped at 25 · refuse, never truncate</text>
+  <rect x="930" y="480" width="320" height="84" rx="8" fill="#FFEBE6" stroke="#DE350B" stroke-width="1.5"/>
+<text x="946" y="507" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#0B1B2B" font-weight="600">Refuse to seal</text>
+<text x="946" y="526" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">union &gt; 25 objects</text>
+<text x="946" y="541.5" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#44546F">error names N · never truncates</text>
+  <path d="M 270 178 L 340 178" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 580 178 L 650 178" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 870 178 L 940 178" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 160 216 L 160 320" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 220 216 L 220 268 L 460 268 L 460 320" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 760 216 L 760 320" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 870 200 L 910 200 L 910 420" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 160 396 L 160 420" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 460 396 L 460 420" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 760 396 L 760 420" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 1080 396 L 1080 420" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 1080 216 L 1080 420" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 160 420 L 1080 420" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 445 420 L 445 480" fill="none" stroke="#0052CC" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <path d="M 890 522 L 930 522" fill="none" stroke="#DE350B" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow-red)"/>
+  <path d="M 48 588 L 74 588" stroke="#0052CC" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+<text x="82" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Request / read</text>
+<path d="M 196.7 588 L 222.7 588" stroke="#DE350B" stroke-width="1.8" fill="none" marker-end="url(#arrow-red)"/>
+<text x="230.7" y="592" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#44546F">Refuse / changed</text>
+  <text x="48" y="616" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#626F86">Oversized unions are refusals, never silent truncations · queries run with Promise.allSettled, concurrency ≤ 5, 15 s deadline</text>
+</svg>
