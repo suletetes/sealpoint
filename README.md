@@ -4,23 +4,24 @@ Sealpoint is an Atlassian Forge app for Codegeist 2026. It records a decision in
 
 **Submission:** Apps for Software Teams, with one bonus prize selected: Best apps with Teamwork Graph integration.
 **Deadline:** 22 December 2026, 12:00 pm Pacific Time. Target submission date: 20 December 2026.
-**Current status:** Source implementation is complete and tested. The app is not yet deployed or installed. Detailed task status and the remaining user actions are kept in local planning documents and are not published in this repository.
+**Current status:** Source implementation is complete and tested. The app is deployed and installed in development on Confluence and Jira, and the walkthrough video and presentation deck are recorded. Detailed task status and the remaining user actions are kept in local planning documents and are not published in this repository.
 
 ## Contents
 
 1. [Why Sealpoint exists](#why-sealpoint-exists)
 2. [What the app does](#what-the-app-does)
 3. [Architecture](#architecture)
-4. [Repository layout](#repository-layout)
-5. [Prerequisites](#prerequisites)
-6. [Local verification](#local-verification)
-7. [Configuration](#configuration)
-8. [Deploy and install](#deploy-and-install)
-9. [Judge walkthrough](#judge-walkthrough)
-10. [Security and privacy](#security-and-privacy)
-11. [Testing](#testing)
-12. [Documentation index](#documentation-index)
-13. [License](#license)
+4. [Walkthrough video and deck](#walkthrough-video-and-deck)
+5. [Repository layout](#repository-layout)
+6. [Prerequisites](#prerequisites)
+7. [Local verification](#local-verification)
+8. [Configuration](#configuration)
+9. [Deploy and install](#deploy-and-install)
+10. [Judge walkthrough](#judge-walkthrough)
+11. [Security and privacy](#security-and-privacy)
+12. [Testing](#testing)
+13. [Documentation in this repository](#documentation-in-this-repository)
+14. [License](#license)
 
 ## Why Sealpoint exists
 
@@ -69,6 +70,29 @@ The request path runs from the Confluence byline into a single UI resolver. The 
 
 ![Three surfaces over one core](docs/diagrams/surfaces.svg)
 
+### Detailed diagram set
+
+The submission diagram set goes one level deeper on the same system: how evidence is assembled, the seal and check lifecycle, the security model, and the surface split.
+
+![Evidence assembly](submission/diagrams/evidence-assembly.svg)
+
+![Seal and check lifecycle](submission/diagrams/seal-check-lifecycle.svg)
+
+![Security model](submission/diagrams/security-model.svg)
+
+![Surfaces](submission/diagrams/surfaces.svg)
+
+## Walkthrough video and deck
+
+| Artifact | Path |
+|---|---|
+| Walkthrough video, 4:46, 1280x720 | [`submission/video/sealpoint-walkthrough-final.mp4`](submission/video/sealpoint-walkthrough-final.mp4) |
+| Presentation deck, 8 slides | [`submission/presentation/presentation.html`](submission/presentation/presentation.html) |
+| Voiceover script and storyboard | [`submission/video/voiceover-script.md`](submission/video/voiceover-script.md), [`submission/video/walkthrough-storyboard.md`](submission/video/walkthrough-storyboard.md) |
+| Devpost submission text | [`submission/02-project-story.md`](submission/02-project-story.md) |
+
+The deck opens in any browser: arrow keys navigate, `N` toggles speaker notes and `Esc` shows the slide overview.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -83,6 +107,7 @@ The request path runs from the Confluence byline into a single UI resolver. The 
 | `sealpoint-app/src/lib/` | Identity, KVS, hashing, tri state diff, REST and graph clients |
 | `sealpoint-app/tests/` | Jest suites with manual Forge module mocks |
 | `docs/diagrams/` | Four hand authored SVG diagrams |
+| `submission/` | Devpost package: project story, diagrams, deck, walkthrough video |
 | `LICENSE` | MIT license text |
 
 Requirements, research, audits, task status and submission notes are kept locally and are not part of this repository.
@@ -115,7 +140,7 @@ npm install
 npm test
 ```
 
-Current result: 4 suites, 50 tests, 90.09 percent line coverage and 92.85 percent function coverage. A green run confirms the pure transform logic, the tri state rules, authorisation gates, idempotent sealing, MCP data boundaries and retry behaviour.
+Current result: 7 suites, 70 tests, 92.06 percent line coverage and 93.18 percent function coverage. A green run confirms the pure transform logic, the tri state rules, authorisation gates, idempotent sealing, MCP data boundaries and retry behaviour.
 
 ## Configuration
 
@@ -198,6 +223,12 @@ A ten day executable test plan is kept locally and is not published in this repo
 | [Seal flow](docs/diagrams/seal-flow.svg) | Evidence assembly and sealing |
 | [Check flow](docs/diagrams/check-flow.svg) | Same user re-query and tri-state diff |
 | [Surfaces](docs/diagrams/surfaces.svg) | One core behind three entry points |
+| [Evidence assembly](submission/diagrams/evidence-assembly.svg) | Curated query chain and typed evidence objects |
+| [Seal and check lifecycle](submission/diagrams/seal-check-lifecycle.svg) | Seal, re-check and named change states |
+| [Security model](submission/diagrams/security-model.svg) | Fail-closed access, HMAC seals, minimal MCP DTO |
+| [Architecture graph](submission/architecture.mmd) | Mermaid source of the request path ([render](submission/architecture.png)) |
+| [Project story](submission/02-project-story.md) | The Devpost write-up: problem, design, evidence chain, lessons |
+| [Recording report](submission/video/recording-report.md) | How the walkthrough video was recorded and edited |
 | [App README](sealpoint-app/README.md) | Deployable app structure and configuration |
 
 The detailed requirements, design, task plan, research dossier, audits, skill log, task status and submission checklist are local working documents. They are deliberately excluded from version control and from this remote repository.
