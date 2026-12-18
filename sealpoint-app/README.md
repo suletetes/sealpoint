@@ -2,7 +2,7 @@
 
 A decision in Confluence that reports when its Teamwork Graph evidence stops supporting it.
 
-**Status (27 Nov 2026):** source implementation complete; not yet deployed or installed. Deployment, judge-site testing, video and submission are execution tasks owned by the builder and are tracked in local planning documents that are not published in this repository.
+**Status (18 Dec 2026):** source implementation complete; deployed and installed in development on Confluence and Jira. The walkthrough video and presentation deck are recorded. Submission is an execution task owned by the builder and tracked in local planning documents that are not published in this repository.
 
 ## Architecture
 
@@ -49,7 +49,7 @@ src/actions.js ──► rovo:agent + rovo:skill + rovo:mcp (read-only GET actio
 
 ```bash
 npm install
-npm test          # 4 suites, 50 tests, ~90% line coverage (verified 27 Nov 2026)
+npm test          # 7 suites, 70 tests, 92.06% line / 93.18% function coverage (verified 18 Dec 2026)
 npm run test:pure
 npm run test:resolver
 npm run test:failure
@@ -69,6 +69,6 @@ Replace `app.id` in `manifest.yml` with the UUID from `forge create`.
 
 ## Known boundaries
 
-- Confluence-only install. Jira is declared optional for native REST re-checks; TWG cross-product reads work from a Confluence install.
+- Confluence-first install. The development install also covers Jira; a Confluence-only install is enough for judging, because Jira is declared optional for native REST re-checks and TWG cross-product reads work from a Confluence install.
 - No Forge LLM calls, no external paid services, zero marginal cost during judging.
 - One bonus is selected in the Devpost form (Teamwork Graph); Agents and MCP are capabilities, not additional bonus entries.
